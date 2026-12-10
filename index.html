@@ -152,24 +152,24 @@
 
       <section class="mod mod-roster" id="roster" aria-labelledby="roster-title">
         <h2 class="mh" id="roster-title">The roster (14)</h2>
-        <!-- Each artist: a photo square, then the name. Until there is a photo the
-             square shows the logo's ball. To add one, swap the <span class="photo">
-             for <img class="photo" src="assets/artists/NAME.webp" alt=""> (square, 200×200). -->
+        <!-- Each artist: a photo square and the name, linking to their page in
+             artists/SLUG/. Until there is a photo the square shows the logo's ball;
+             photos and everything on the artist pages come from artists/artists.js. -->
         <ul class="roster">
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Healer</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">h4rtbrkr</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Untender</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Hermit of Babylon</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">cosolus</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">bleeder</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">GULP!</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">SOVLBIRD</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">a clean break</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">blehh</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">mil3karton</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Slugcat</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">epic fail</span></li>
-          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Dan Desolate</span></li>
+          <li data-artist="healer"><a href="artists/healer/"><span class="photo" aria-hidden="true"></span><span class="r-name">Healer</span></a></li>
+          <li data-artist="h4rtbrkr"><a href="artists/h4rtbrkr/"><span class="photo" aria-hidden="true"></span><span class="r-name">h4rtbrkr</span></a></li>
+          <li data-artist="untender"><a href="artists/untender/"><span class="photo" aria-hidden="true"></span><span class="r-name">Untender</span></a></li>
+          <li data-artist="hermit-of-babylon"><a href="artists/hermit-of-babylon/"><span class="photo" aria-hidden="true"></span><span class="r-name">Hermit of Babylon</span></a></li>
+          <li data-artist="cosolus"><a href="artists/cosolus/"><span class="photo" aria-hidden="true"></span><span class="r-name">cosolus</span></a></li>
+          <li data-artist="bleeder"><a href="artists/bleeder/"><span class="photo" aria-hidden="true"></span><span class="r-name">bleeder</span></a></li>
+          <li data-artist="gulp"><a href="artists/gulp/"><span class="photo" aria-hidden="true"></span><span class="r-name">GULP!</span></a></li>
+          <li data-artist="sovlbird"><a href="artists/sovlbird/"><span class="photo" aria-hidden="true"></span><span class="r-name">SOVLBIRD</span></a></li>
+          <li data-artist="a-clean-break"><a href="artists/a-clean-break/"><span class="photo" aria-hidden="true"></span><span class="r-name">a clean break</span></a></li>
+          <li data-artist="blehh"><a href="artists/blehh/"><span class="photo" aria-hidden="true"></span><span class="r-name">blehh</span></a></li>
+          <li data-artist="mil3karton"><a href="artists/mil3karton/"><span class="photo" aria-hidden="true"></span><span class="r-name">mil3karton</span></a></li>
+          <li data-artist="slugcat"><a href="artists/slugcat/"><span class="photo" aria-hidden="true"></span><span class="r-name">Slugcat</span></a></li>
+          <li data-artist="epic-fail"><a href="artists/epic-fail/"><span class="photo" aria-hidden="true"></span><span class="r-name">epic fail</span></a></li>
+          <li data-artist="dan-desolate"><a href="artists/dan-desolate/"><span class="photo" aria-hidden="true"></span><span class="r-name">Dan Desolate</span></a></li>
         </ul>
       </section>
 
@@ -228,6 +228,8 @@
     © 2026 Hitclub Records · <a href="mailto:HQ@hitclubrecords.com">HQ@hitclubrecords.com</a>
   </footer>
 
+  <script src="artists/artists.js"></script>
+  <script src="artists/artist.js"></script>
   <script src="script.js"></script>
   <script src="guestbook.js"></script>
 </body>

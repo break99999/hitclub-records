@@ -6,17 +6,40 @@
  * "guestbook". The API's address is data-api on <section id="guestbook">; on
  * localhost the page uses the local API (port 8787) instead.
  *
+ * The comment walls on the artist pages run on this too: artists/artist.js
+ * builds the same markup in <section id="comments"> with data-board set to
+ * "artist-SLUG", and the wording below switches from signing to commenting.
+ *
  * Admin: open the page with #admin on the end of the address, enter the admin
  * key (the same one as the album comments) and every entry gets a Delete
  * button. This browser remembers the key until you press Lock.
  */
 (function guestbook() {
-  const root = document.getElementById('guestbook');
+  const root = document.querySelector('.mod-guest[data-api]');
   if (!root || !window.fetch) return;
 
   const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const API = (LOCAL ? 'http://localhost:8787' : root.dataset.api || '').replace(/\/+$/, '');
-  const BOARD = 'guestbook';
+  const BOARD = root.dataset.board || 'guestbook';
+  const WORDS = BOARD === 'guestbook' ? {
+    item: 'entry',
+    empty: 'No entries yet. Be the first to sign.',
+    closed: 'The guestbook is closed.',
+    loading: 'Loading the guestbook…',
+    loadFailed: 'Couldn’t load the guestbook. Try again later.',
+    noBody: 'Write a message first.',
+    sending: 'Signing…',
+    thanks: 'Thanks for signing!',
+  } : {
+    item: 'comment',
+    empty: 'No comments yet. Be the first.',
+    closed: 'Comments are closed.',
+    loading: 'Loading comments…',
+    loadFailed: 'Couldn’t load the comments. Try again later.',
+    noBody: 'Write a comment first.',
+    sending: 'Posting…',
+    thanks: 'Thanks for the comment!',
+  };
   const MAX_CHARS = 1000;
   const KEY_STORE = 'hitclub-admin-key';
   const NAME_STORE = 'hitclub-guestbook-name';
@@ -92,7 +115,7 @@
     time.dateTime = new Date(p.created_at).toISOString();
     const del = make('button', 'gb-link gb-del', 'Delete');
     del.type = 'button';
-    del.setAttribute('aria-label', 'Delete the entry from ' + who);
+    del.setAttribute('aria-label', 'Delete the ' + WORDS.item + ' from ' + who);
 
     const head = make('div', 'gb-head');
     head.append(make('b', 'gb-who', who), ' ', time, ' ', del);
@@ -116,7 +139,7 @@
 
   function updateEmpty() {
     if (el.list.children.length) message('');
-    else message(cfg.read_only ? 'The guestbook is closed.' : 'No entries yet. Be the first to sign.');
+    else message(cfg.read_only ? WORDS.closed : WORDS.empty);
   }
 
   function flash(node) {
@@ -146,7 +169,7 @@
       el.form.hidden = !!data.read_only;
       updateEmpty();
     } catch (err) {
-      if (!more) message('Couldn’t load the guestbook. Try again later.');
+      if (!more) message(WORDS.loadFailed);
     } finally {
       loading = false;
       el.older.disabled = false;
@@ -178,16 +201,16 @@
   el.form.addEventListener('submit', async (e) => {
     e.preventDefault();
     if (!el.name.value.trim()) { status('Write your name first.', true); el.name.focus(); return; }
-    if (!el.body.value.trim()) { status('Write a message first.', true); el.body.focus(); return; }
+    if (!el.body.value.trim()) { status(WORDS.noBody, true); el.body.focus(); return; }
     const button = el.form.querySelector('button[type="submit"]');
     button.disabled = true;
-    status('Signing…');
+    status(WORDS.sending);
     try {
       const payload = { board: BOARD, name: el.name.value, body: el.body.value, website: el.trap.value };
       if (cfg.turnstile) {
         status('Checking you’re not a bot…');
         payload.turnstile = await turnstileToken();
-        status('Signing…');
+        status(WORDS.sending);
       }
       const res = await fetch(API + '/posts', {
         method: 'POST',
@@ -207,7 +230,7 @@
       el.list.prepend(entry);
       updateEmpty();
       flash(entry);
-      status('Thanks for signing!');
+      status(WORDS.thanks);
     } catch (err) {
       status(err && err.message === 'bot-check'
         ? 'The bot check didn’t load. Try again.'
@@ -290,7 +313,7 @@
     if (!del || !adminKey) return;
     const entry = del.closest('.gb-entry');
     const who = entry.querySelector('.gb-who').textContent;
-    if (!window.confirm('Delete the entry from ' + who + '? This can’t be undone.')) return;
+    if (!window.confirm('Delete the ' + WORDS.item + ' from ' + who + '? This can’t be undone.')) return;
     try {
       const res = await fetch(API + '/posts/' + entry.dataset.id, {
         method: 'DELETE',
@@ -311,16 +334,16 @@
     }
   });
 
-  /* ---------------- start: only once the visitor gets near the guestbook ---------------- */
+  /* ---------------- start: only once the visitor gets near the guestbook (or wall) ---------------- */
 
   function start() {
     if (started) return;
     started = true;
-    message('Loading the guestbook…');
+    message(WORDS.loading);
     load(false);
   }
 
-  const wantsGuestbook = () => /^#(guestbook|admin|g\d+)$/.test(location.hash);
+  const wantsGuestbook = () => location.hash === '#' + root.id || /^#(admin|g\d+)$/.test(location.hash);
   if (location.hash === '#admin' || adminKey) showAdmin();
   if (wantsGuestbook() || !('IntersectionObserver' in window)) {
     start();
