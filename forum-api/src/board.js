@@ -127,11 +127,13 @@ export async function thread(c) {
   if (isStaff(c.user)) reads.push(DB.prepare('SELECT slug, name, category FROM sections ORDER BY position, id'));
   const [posts, first, tags, sections] = await DB.batch(reads);
 
-  // Count the view after answering.
-  c.ctx.waitUntil(DB.prepare('UPDATE threads SET view_count = view_count + 1 WHERE id = ?1').bind(id).run());
+  // Count the view after answering, once per visit: the page sends seen=1 when this browser
+  // tab already counted it (another page of the thread, a reload, the redraw after a reply).
+  const counted = c.url.searchParams.get('seen') !== '1';
+  if (counted) c.ctx.waitUntil(DB.prepare('UPDATE threads SET view_count = view_count + 1 WHERE id = ?1').bind(id).run());
 
   return {
-    thread: { ...t, view_count: t.view_count + 1 },
+    thread: { ...t, view_count: t.view_count + (counted ? 1 : 0) },
     posts: posts.results.map((p) => ({ ...p, user: userFrom(p, 'u_', c.now) })),
     first_post_id: first.results[0]?.id ?? null,
     page,

@@ -415,8 +415,19 @@
     ));
   }
 
+  // Threads this tab already counted a view for: paging, reloading or the redraw after a
+  // reply or edit tells the API "seen", so a thread's views count visits, not page loads.
+  const SEEN_KEY = 'hitclub-forum-seen';
+  function seenThreads() {
+    try { return JSON.parse(sessionStorage.getItem(SEEN_KEY)) || []; } catch (e) { return []; }
+  }
+
   async function viewThread(id, pageAsked) {
-    const data = await api('GET', '/threads/' + id + '?page=' + pageAsked);
+    const seen = seenThreads();
+    const data = await api('GET', '/threads/' + id + '?page=' + pageAsked + (seen.includes(id) ? '&seen=1' : ''));
+    if (!seen.includes(id)) {
+      try { sessionStorage.setItem(SEEN_KEY, JSON.stringify(seen.concat(id).slice(-200))); } catch (e) { /* storage blocked */ }
+    }
     const t = data.thread;
     const tags = new Map(data.tags.map((x) => [x.id, x]));
     const hrefFor = (p) => '?t=' + t.id + (p > 1 ? '&page=' + p : '');
@@ -542,6 +553,7 @@
       editor = makeEditor({
         submitLabel: 'Post reply',
         placeholder: 'Write your reply…',
+        draft: draftKey('reply:' + t.id),
         onSubmit: async (text) => {
           const out = await api('POST', '/threads/' + t.id + '/posts', { body: text });
           go('?t=' + t.id + (out.page > 1 ? '&page=' + out.page : '') + '#p' + out.post_id);
@@ -651,6 +663,8 @@
           field('Title', title, 'f-nt-title', 'f-field-grow')),
         field('Description (optional, one line under the title)', blurb, 'f-nt-blurb'),
       ],
+      fields: { title, blurb, tag },
+      draft: draftKey('new:' + sec.slug),
       onSubmit: async (text) => {
         if (title.value.trim().length < 3) { title.focus(); throw new Error('Give the thread a title.'); }
         const out = await api('POST', '/threads', { section: sec.slug, title: title.value, blurb: blurb.value, tag: tag.value || null, body: text });
@@ -965,11 +979,66 @@
     name.focus();
   }
 
+  /* ---------------- drafts ---------------- */
+
+  // What you're writing is kept in this browser until it's posted, for each account and each
+  // reply box or new thread, so leaving the page, a reload, a crash or an expired login
+  // doesn't lose it. Drafts nobody came back to go after a month.
+  const DRAFT_PREFIX = 'hitclub-forum-draft:';
+  const DRAFT_DAYS = 30;
+  const draftKey = (name) => (me ? DRAFT_PREFIX + me.id + ':' + name : null);
+
+  function readDraft(key) {
+    try {
+      const d = JSON.parse(store('get', key));
+      return d && typeof d.text === 'string' ? d : null;
+    } catch (e) { return null; }
+  }
+  const writeDraft = (key, d) => store('set', key, JSON.stringify({ ...d, at: Date.now() }));
+  const dropDraft = (key) => store('del', key);
+
+  function pruneDrafts() {
+    try {
+      for (let i = localStorage.length - 1; i >= 0; i--) {
+        const key = localStorage.key(i);
+        if (!key || !key.startsWith(DRAFT_PREFIX)) continue;
+        const d = readDraft(key);
+        if (!d || !(d.at > Date.now() - DRAFT_DAYS * 864e5)) localStorage.removeItem(key);
+      }
+    } catch (e) { /* storage blocked: no drafts */ }
+  }
+
+  // Writing boxes on the page. Leaving the page while one holds something unsent asks first.
+  const openEditors = new Set();
+  window.addEventListener('beforeunload', (e) => {
+    for (const ed of openEditors) {
+      if (!ed.form.isConnected) { openEditors.delete(ed); continue; }
+      if (ed.unsent()) { e.preventDefault(); e.returnValue = ''; return; }
+    }
+  });
+
   /* ---------------- the writing box ---------------- */
 
-  function makeEditor({ value = '', submitLabel, placeholder, rows = 8, before, onSubmit, onCancel }) {
+  // draft: where to keep what's written (see draftKey); fields: other inputs kept with it,
+  // e.g. a new thread's title.
+  function makeEditor({ value = '', submitLabel, placeholder, rows = 8, before, fields, draft, onSubmit, onCancel }) {
     const ta = h('textarea', { rows: String(rows), maxlength: String(BODY_MAX), placeholder, 'aria-label': 'Message' });
     ta.value = value;
+    const fieldList = Object.entries(fields || {});
+    const startFields = fieldList.map(([, el]) => el.value);
+    let sending = false;
+    const unsent = () => !sending && (ta.value.trim() !== value.trim() || fieldList.some(([, el], i) => el.value !== startFields[i]));
+    function saveDraft() {
+      if (!draft) return;
+      if (unsent()) writeDraft(draft, { text: ta.value, fields: Object.fromEntries(fieldList.map(([k, el]) => [k, el.value])) });
+      else dropDraft(draft);
+    }
+    const saved = draft ? readDraft(draft) : null;
+    if (saved) {
+      ta.value = saved.text;
+      for (const [k, el] of fieldList) if (saved.fields && typeof saved.fields[k] === 'string') el.value = saved.fields[k];
+    }
+    for (const [, el] of fieldList) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', saveDraft);
     const preview = h('div', { class: 'f-body f-preview', hidden: true, 'aria-live': 'polite' });
     const st = h('p', { class: 'f-status', role: 'status', 'aria-live': 'polite' });
     const chars = h('span', { class: 'f-chars', 'aria-hidden': 'true' });
@@ -1072,7 +1141,7 @@
       chars.textContent = ta.value.length.toLocaleString('en-US') + '/' + BODY_MAX.toLocaleString('en-US');
       chars.classList.toggle('is-near', ta.value.length > BODY_MAX - 500);
     }
-    ta.addEventListener('input', () => { count(); if (st.textContent && !st.classList.contains('is-error')) status(st, ''); });
+    ta.addEventListener('input', () => { count(); saveDraft(); if (st.textContent && !st.classList.contains('is-error')) status(st, ''); });
     ta.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' && (e.ctrlKey || e.metaKey)) { e.preventDefault(); form.requestSubmit(); }
     });
@@ -1091,16 +1160,35 @@
       if (uploading) { status(st, 'Wait for the pictures to finish uploading.', true); return; }
       if (!ta.value.trim()) { status(st, 'Write something first.', true); if (previewing) pv.click(); ta.focus(); return; }
       send.disabled = true;
+      sending = true;
       status(st, 'Posting…');
       try {
         await onSubmit(ta.value);
+        if (draft) dropDraft(draft);
         status(st, '');
       } catch (err) {
+        sending = false;
+        saveDraft();
         status(st, err.message, true);
         send.disabled = false;
       }
     });
-    return { form, textarea: ta };
+
+    if (saved) {
+      st.replaceChildren('Your unsent draft is back. ', h('button', { class: 'f-act', type: 'button', onclick: () => {
+        ta.value = value;
+        fieldList.forEach(([, el], i) => { el.value = startFields[i]; });
+        dropDraft(draft);
+        count();
+        status(st, '');
+        if (previewing) pv.click();
+        ta.focus();
+      } }, 'Throw it away'));
+    }
+
+    const editor = { form, textarea: ta, unsent };
+    openEditors.add(editor);
+    return editor;
   }
 
   function field(label, input, id, cls) {
@@ -1278,6 +1366,9 @@
 
   renderUserBox();
   window.addEventListener('popstate', route);
-  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
+  // A page the browser brings back from its back/forward cache shows what it showed when you
+  // left: load it fresh instead. Unsent text needn't be asked about: its draft comes back.
+  window.addEventListener('pageshow', (e) => { if (e.persisted) { openEditors.clear(); location.reload(); } });
+  pruneDrafts();
   route();
 })();
