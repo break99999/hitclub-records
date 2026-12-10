@@ -175,11 +175,49 @@
     </div>
 
     <!-- Full width under both columns. -->
-    <section class="mod mod-guest" id="guestbook" aria-labelledby="guest-title">
-      <h2 class="mh" id="guest-title">Guestbook</h2>
-      <div class="mod-body">
-        <!-- Placeholder until the comments API has a board of its own for this site. -->
-        <p>Opening soon. Everyone signs as Anonymous, like the comments on the <a href="https://howthehitclubstolechristmas.com/#comments">album site</a>.</p>
+    <!-- Entries are stored by the comments API (album repo, comments-api/) on its
+         "guestbook" board. guestbook.js builds the list. -->
+    <section class="mod mod-guest" id="guestbook" aria-labelledby="guest-title"
+             data-api="https://hitclub-comments.hitclub-comments.workers.dev">
+      <h2 class="mh" id="guest-title">Guestbook<span id="gb-count"></span></h2>
+      <div class="gb">
+        <form class="gb-form" id="gb-form" hidden novalidate>
+          <p class="gb-intro">Sign the guestbook: leave your name and a message.</p>
+          <label for="gb-name">Name</label>
+          <input id="gb-name" type="text" maxlength="40" autocomplete="nickname" required>
+          <label for="gb-body">Message</label>
+          <textarea id="gb-body" rows="5" maxlength="1000" required></textarea>
+          <!-- Trap field: people never see it, bots fill it in. -->
+          <div class="gb-trap" aria-hidden="true">
+            <label for="gb-website">Website</label>
+            <input id="gb-website" type="text" tabindex="-1" autocomplete="off">
+          </div>
+          <div class="ts-box" id="gb-ts"></div>
+          <div class="gb-send">
+            <button class="btn btn-red" type="submit">Sign the guestbook</button>
+            <span class="gb-chars" id="gb-chars" aria-hidden="true">0/1000</span>
+          </div>
+          <p class="gb-status" id="gb-status" role="status" aria-live="polite"></p>
+          <p class="fine">Your name and message show up here for everyone. No links.</p>
+        </form>
+
+        <div class="gb-entries">
+          <p class="gb-msg" id="gb-msg" role="status" hidden></p>
+          <noscript><p class="gb-msg">Turn on JavaScript to read and sign the guestbook.</p></noscript>
+          <div id="gb-list"></div>
+          <button class="pl-more" id="gb-older" type="button" hidden>Older entries »</button>
+        </div>
+      </div>
+
+      <!-- Admin (open the page with #admin): the same key as the album comments. -->
+      <div class="gb-admin" id="gb-admin" hidden>
+        <form id="gb-admin-login">
+          <label for="gb-admin-key">Admin key</label>
+          <input id="gb-admin-key" type="password" autocomplete="current-password">
+          <button class="btn" type="submit">Unlock</button>
+        </form>
+        <p id="gb-admin-on" hidden>Delete buttons are on. <button class="gb-link" id="gb-admin-lock" type="button">Lock</button></p>
+        <p class="gb-status" id="gb-admin-status" role="status"></p>
       </div>
     </section>
 
@@ -190,5 +228,6 @@
   </footer>
 
   <script src="script.js"></script>
+  <script src="guestbook.js"></script>
 </body>
 </html>

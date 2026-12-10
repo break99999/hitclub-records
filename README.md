@@ -13,6 +13,7 @@ tracklist, and uses the same EmailOctopus sign-up form, so both fill one mailing
 - `styles.css` — the look. Colours are at the top.
 - `script.js` — the player and its tracklist (`TRACKS`), the release countdown, the Share
   button and the mailing-list form.
+- `guestbook.js` — the guestbook (see below).
 - `CNAME` — tells GitHub Pages the site's domain. Don't delete it.
 - `assets/` — logo, cover, icons, `og.png` (the picture shown in link previews).
   `assets/source/logo-source.png` is the original logo file.
@@ -24,7 +25,9 @@ python -m http.server 8095
 ```
 
 then open http://localhost:8095. (Opening `index.html` straight from the folder mostly
-works too, but the mailing-list form needs a real address.)
+works too, but the mailing-list form needs a real address.) On localhost the guestbook
+talks to a local copy of the comments API (port 8787): see "Running it on your computer"
+in the album site's README.
 
 ## Everyday changes
 
@@ -38,11 +41,24 @@ works too, but the mailing-list form needs a real address.)
   the play button says "No preview yet".
 - **After December 18:** the countdown hides itself and the release line says "Out now".
 
-## Still to do
+## Guestbook
 
-- **Guestbook:** the section says "Opening soon". It needs the comments API (in the
-  album site's `comments-api/`) to keep this site's posts apart from the album's
-  comments, and to accept posts from hitclubrecords.com.
+People sign with a name (40 characters max) and a message (1000 max); entries show
+newest first, 30 at a time. They're stored by the same small API as the album site's
+comments (the Cloudflare Worker in the album site's `comments-api/`), on a board of their
+own called `guestbook`, so they never mix with the album comments. The API's address is
+`data-api` on `<section id="guestbook">` in `index.html`.
+
+The spam limits are the album's: no links, one post per visitor every 15 seconds and 20 an
+hour (counting both sites together), no posting the same message twice, a hidden trap
+field for bots, and the optional Turnstile bot check.
+
+**Deleting entries:** open https://hitclubrecords.com/#admin, enter the admin key (the
+same one as the album comments) and press Unlock. Every entry gets a Delete link. The
+browser remembers the key until you press Lock.
+
+**Closing the guestbook:** `READ_ONLY` in the API's `wrangler.jsonc` closes the album
+comments and the guestbook together.
 
 ## Hosting
 

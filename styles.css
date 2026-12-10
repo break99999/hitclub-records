@@ -38,6 +38,7 @@ img { display: block; max-width: 100%; height: auto; }
 button { font: inherit; color: inherit; }
 
 .muted { color: var(--muted); }
+[hidden] { display: none !important; }
 .small { font-size: 11px; }
 
 .visually-hidden {
@@ -248,7 +249,8 @@ button { font: inherit; color: inherit; }
 /* ---------- mailing list ---------- */
 .signup { display: flex; flex-direction: column; gap: 8px; }
 .signup label { display: block; }
-input[type="email"], textarea {
+input[type="email"], input[type="text"], input[type="password"], textarea {
+  width: 100%;
   min-height: 40px;
   padding: 0 8px;
   border: 1px solid #000;
@@ -257,6 +259,7 @@ input[type="email"], textarea {
   color: var(--head);
   font: 13px Verdana, sans-serif;
 }
+textarea { padding: 8px; line-height: 1.5; resize: vertical; min-height: 110px; }
 .signup-status { margin-top: 8px; color: var(--head); }
 .signup-status:empty { display: none; }
 .signup-status.is-error { color: var(--link); }
@@ -307,6 +310,69 @@ input[type="email"], textarea {
   border: 1px solid #2f3036;
 }
 .r-name { display: block; margin-top: 6px; color: var(--head); overflow-wrap: anywhere; }
+
+/* ---------- guestbook ---------- */
+.gb { display: flex; flex-wrap: wrap; }
+.gb-form {
+  flex: 1 1 260px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  padding: 12px 14px 14px;
+  background: var(--well);
+  border-right: 1px solid var(--line);
+}
+.gb-form[hidden] { display: none; }
+.gb-intro { margin-bottom: 4px; color: var(--head); }
+.gb-form label { margin-top: 4px; font-size: 11px; color: var(--muted); }
+.gb-trap { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden; }
+.gb-send { display: flex; align-items: center; justify-content: space-between; gap: 10px; margin-top: 6px; }
+.gb-chars { font-size: 10px; color: var(--muted); }
+.gb-chars.is-near { color: var(--link); }
+.gb-status { color: var(--head); }
+.gb-status:empty { display: none; }
+.gb-status.is-error { color: var(--link); }
+.gb-form .fine { margin-top: 2px; }
+
+.gb-entries { flex: 999 1 380px; min-width: 0; }
+.gb-msg { padding: 12px 14px; color: var(--muted); }
+.gb-entry {
+  display: flex;
+  gap: 12px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--line-soft);
+}
+.gb-pic { flex: 0 0 44px; width: 44px; }
+.gb-main { flex: 1; min-width: 0; }
+.gb-head { margin-bottom: 2px; }
+.gb-who { color: var(--head); overflow-wrap: anywhere; }
+.gb-time { font-size: 10px; color: var(--muted); white-space: nowrap; }
+.gb-text { white-space: pre-wrap; overflow-wrap: anywhere; }
+.gb-entry.is-hl { animation: gb-hl 1.6s ease-out; }
+@keyframes gb-hl { from { background: #2a1517; } to { background: transparent; } }
+
+.gb-link {
+  padding: 0;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: 10px;
+  text-decoration: underline;
+  cursor: pointer;
+}
+.gb-link:hover { color: #fff; }
+.gb-del { display: none; margin-left: 4px; }
+.is-admin .gb-del { display: inline; }
+
+.gb-admin { padding: 10px 14px 12px; border-top: 1px solid var(--line); background: var(--well); font-size: 11px; }
+.gb-admin form { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.gb-admin form[hidden], .gb-admin p[hidden] { display: none; }
+.gb-admin input { flex: 1 1 180px; width: auto; }
+.gb-admin .gb-status { margin-top: 6px; }
+
+@media (max-width: 800px) {
+  .gb-form { border-right: 0; border-bottom: 1px solid var(--line); }
+}
 
 /* ---------- footer ---------- */
 .foot {
