@@ -6,7 +6,8 @@
     "dev": "wrangler dev --port 8788 --test-scheduled",
     "db:local": "wrangler d1 migrations apply DB --local",
     "db:remote": "wrangler d1 migrations apply DB --remote",
-    "deploy": "wrangler deploy"
+    "deploy": "wrangler deploy",
+    "test": "node tests/run.mjs"
   },
   "devDependencies": {
     "wrangler": "^4.172.1"

@@ -11,6 +11,7 @@ rest of the site. Every route is listed at the top of `src/index.js`.
 - `src/email.js` — email addresses on accounts and resetting a forgotten password by email
 - `src/lib.js` — shared helpers (password hashing, text clean-up, spam checks)
 - `migrations/` — the database tables, then the first sections and tags
+- `tests/` — automated checks of the whole API (`npm test`, see below)
 
 ## How accounts work
 
@@ -55,14 +56,32 @@ npm run dev
 ```
 
 The API runs on http://localhost:8788 (with a local stand-in for the R2 bucket, and
-http://localhost:8788/__scheduled?cron=23+4+*+*+* runs the daily clean-up). Serve the site folder (`python -m http.server 8095` in
-the folder above) and open http://localhost:8095/forum/: on localhost the page uses the local API.
+http://localhost:8788/__scheduled?cron=23+4+*+*+* runs the daily clean-up). Serve the site
+folder (`python -m http.server 8095` in the folder above) and open
+http://localhost:8095/forum/: on localhost the page uses the local API. For made-up people and
+threads to click around in, run `node tests/seed.mjs` once on the empty database (every demo
+password is `demo-password-1`).
 
 To make yourself admin locally, register on the page, then:
 
 ```
 npx wrangler d1 execute DB --local --command "UPDATE users SET role = 'admin' WHERE username_key = 'your name in lowercase'"
 ```
+
+## Tests
+
+```
+npm test
+```
+
+Runs about 200 checks against a throwaway copy of the API in about two minutes: sign-up and
+log-in, permissions, posting, moderation, spam limits, profile pictures, pictures in posts,
+email and password resets. `tests/run.mjs` starts its own `wrangler dev` on port 8789 with a
+fresh database under `.wrangler/test-*` (your `npm run dev` data and the live forum aren't
+touched), loads demo people from `tests/seed.mjs`, and catches emails with
+`tests/mail-standin.mjs` instead of sending them. Run it before deploying a change; a failed
+check prints `FAIL` with what came back. Port 8789, and 8799 for the email stand-in, need to be
+free.
 
 ## Putting it online (first time)
 
