@@ -75,8 +75,11 @@
   if (!artist) return;
 
   // Fixed markup only: everything that comes from artists.js goes in as text below.
+  // Layout: the photo card on the left; About on the right with Details and
+  // the links side by side under it, all stretched to end on one line.
+  // The comment wall runs full width underneath.
   main.innerHTML = `
-    <div class="col col-side">
+    <div class="ar-top">
       <section class="mod mod-artist" aria-labelledby="ar-name">
         <div class="ar-photo" id="ar-photo"></div>
         <div class="mod-body">
@@ -85,22 +88,24 @@
         </div>
       </section>
 
-      <section class="mod mod-details" id="ar-details" aria-labelledby="ar-details-title" hidden>
-        <h2 class="mh" id="ar-details-title">Details</h2>
-        <table class="details"><tbody id="ar-details-rows"></tbody></table>
-      </section>
+      <div class="ar-info">
+        <section class="mod mod-about" id="ar-about" aria-labelledby="ar-about-title" hidden>
+          <h2 class="mh" id="ar-about-title">About <span data-name></span></h2>
+          <div class="mod-body ar-bio" id="ar-bio"></div>
+        </section>
 
-      <section class="mod mod-links" id="ar-links" aria-labelledby="ar-links-title" hidden>
-        <h2 class="mh" id="ar-links-title">Find <span data-name></span> online</h2>
-        <ul class="touch" id="ar-links-list"></ul>
-      </section>
-    </div>
+        <div class="ar-facts">
+          <section class="mod mod-details" id="ar-details" aria-labelledby="ar-details-title" hidden>
+            <h2 class="mh" id="ar-details-title">Details</h2>
+            <table class="details"><tbody id="ar-details-rows"></tbody></table>
+          </section>
 
-    <div class="col col-main">
-      <section class="mod mod-about" id="ar-about" aria-labelledby="ar-about-title" hidden>
-        <h2 class="mh" id="ar-about-title">About <span data-name></span></h2>
-        <div class="mod-body ar-bio" id="ar-bio"></div>
-      </section>
+          <section class="mod mod-links" id="ar-links" aria-labelledby="ar-links-title" hidden>
+            <h2 class="mh" id="ar-links-title">Find <span data-name></span> online</h2>
+            <ul class="touch" id="ar-links-list"></ul>
+          </section>
+        </div>
+      </div>
     </div>
 
     <section class="mod mod-guest" id="comments" aria-labelledby="gb-title">

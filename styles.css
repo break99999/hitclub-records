@@ -106,11 +106,6 @@ button { font: inherit; color: inherit; }
   .mod-list { order: 6; }
   .mod-touch { order: 7; }
   .mod-guest { order: 8; }
-  /* artist pages */
-  .mod-artist { order: 1; }
-  .mod-about { order: 2; }
-  .mod-details { order: 3; }
-  .mod-links { order: 4; }
 }
 
 /* ---------- modules ---------- */
@@ -386,6 +381,19 @@ textarea { padding: 8px; line-height: 1.5; resize: vertical; min-height: 110px; 
 /* ---------- artist pages (built by artists/artist.js) ---------- */
 .ar-fallback { flex: 1 1 100%; font: bold 22px Verdana, sans-serif; color: var(--head); }
 .ar-fallback-note { flex: 1 1 100%; }
+
+/* One block above the comments: the photo card on the left, About on the
+   right with Details and the links side by side under it. Every box
+   stretches so the block ends on one line, whichever side is taller. */
+.ar-top { flex: 1 1 100%; display: flex; flex-wrap: wrap; gap: 16px; }
+.ar-top > .mod-artist { flex: 0 0 290px; display: flex; flex-direction: column; }
+.mod-artist .mod-body { flex: 1; }
+.ar-info { flex: 1 1 460px; min-width: 0; display: flex; flex-direction: column; gap: 16px; }
+.ar-facts { flex: 1; display: flex; flex-wrap: wrap; gap: 16px; }
+.ar-facts > .mod { flex: 1 1 240px; min-width: 0; }
+@media (max-width: 800px) {
+  .ar-top > .mod-artist { flex: 1 1 100%; }
+}
 .ar-photo { padding: 12px; background: var(--black); border-bottom: 1px solid var(--line); }
 .ar-name { font: bold 22px/1.25 Verdana, sans-serif; color: var(--head); overflow-wrap: anywhere; }
 
