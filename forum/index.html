@@ -6,8 +6,8 @@
   <title>Hitclub Forum</title>
   <meta name="description" content="The Hitclub Records forum: releases, the roster, your music and everything else.">
   <meta name="theme-color" content="#0a0a0b">
-  <!-- Only our own scripts, Cloudflare's bot check and the forum API. Pictures may come from any https address (avatars, [img]). -->
-  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://hitclub-forum.hitclub-comments.workers.dev http://localhost:8788; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <!-- Only our own scripts, Cloudflare's bot check, Cloudflare Web Analytics and the forum API. Pictures may come from any https address (avatars, [img]). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com https://static.cloudflareinsights.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://hitclub-forum.hitclub-comments.workers.dev http://localhost:8788 https://cloudflareinsights.com; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
   <meta name="referrer" content="strict-origin-when-cross-origin">
 
   <meta property="og:type" content="website">
@@ -22,6 +22,7 @@
   <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
   <link rel="stylesheet" href="../styles.css">
   <link rel="stylesheet" href="forum.css">
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7cf0002d4f4040b6ad308b0b3d24f08b"}'></script><!-- End Cloudflare Web Analytics -->
 </head>
 <body>
   <a class="skip" href="#forum">Skip to content</a>
