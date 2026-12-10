@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hitclub Forum</title>
+  <meta name="description" content="The Hitclub Records forum: releases, the roster, your music and everything else.">
+  <meta name="theme-color" content="#0a0a0b">
+  <!-- Only our own scripts, Cloudflare's bot check and the forum API. Pictures may come from any https address (avatars, [img]). -->
+  <meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' https://challenges.cloudflare.com; style-src 'self' 'unsafe-inline'; img-src 'self' https: data:; connect-src 'self' https://hitclub-forum.hitclub-comments.workers.dev http://localhost:8788; frame-src https://challenges.cloudflare.com; object-src 'none'; base-uri 'none'; form-action 'self'">
+  <meta name="referrer" content="strict-origin-when-cross-origin">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hitclubrecords.com/forum/">
+  <meta property="og:title" content="Hitclub Forum">
+  <meta property="og:description" content="The Hitclub Records forum.">
+  <meta property="og:image" content="https://hitclubrecords.com/assets/og.png">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <link rel="stylesheet" href="forum.css">
+</head>
+<body>
+  <a class="skip" href="#forum">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="site" href="../">hitclubrecords.com</a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../#release">Releases</a>
+        <a href="../#roster">Artists</a>
+        <a href="../#news">News</a>
+        <a href="./" aria-current="page">Forum</a>
+        <a href="../#guestbook">Guestbook</a>
+        <a href="mailto:HQ@hitclubrecords.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <div class="fwrap">
+    <div class="f-top">
+      <a class="f-brand" href="./">
+        <img src="../assets/logo.webp" width="640" height="236" alt="Hitclub Records">
+        <span>Forum</span>
+      </a>
+      <!-- forum.js fills this: Log in / Register, or who's logged in -->
+      <div class="f-user" id="f-user"></div>
+    </div>
+
+    <nav class="f-crumbs" id="f-crumbs" aria-label="You are here"></nav>
+    <p class="f-notice" id="f-notice" role="status" hidden></p>
+
+    <!-- Everything below is built by forum.js from the address (?s=section, ?t=thread, ?u=member …).
+         The API's address is data-api; on localhost the page uses the local API (port 8788) instead. -->
+    <main id="forum" class="f-main" data-api="https://hitclub-forum.hitclub-comments.workers.dev">
+      <p class="f-loading">Loading the forum…</p>
+      <noscript><p class="f-loading">Turn on JavaScript to use the forum.</p></noscript>
+    </main>
+  </div>
+
+  <footer class="foot">
+    © 2026 Hitclub Records · <a href="mailto:HQ@hitclubrecords.com">HQ@hitclubrecords.com</a>
+  </footer>
+
+  <script src="bbcode.js"></script>
+  <script src="forum.js"></script>
+</body>
+</html>

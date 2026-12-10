@@ -14,6 +14,8 @@ tracklist, and uses the same EmailOctopus sign-up form, so both fill one mailing
 - `script.js` — the player and its tracklist (`TRACKS`), the release countdown, the Share
   button and the mailing-list form.
 - `guestbook.js` — the guestbook (see below).
+- `forum/` — the forum's page (`index.html`, `forum.js`, `forum.css`, `bbcode.js` for post formatting).
+- `forum-api/` — the forum's back end, a Cloudflare Worker (see its own README).
 - `CNAME` — tells GitHub Pages the site's domain. Don't delete it.
 - `assets/` — logo, cover, icons, `og.png` (the picture shown in link previews).
   `assets/source/logo-source.png` is the original logo file.
@@ -59,6 +61,20 @@ browser remembers the key until you press Lock.
 
 **Closing the guestbook:** `READ_ONLY` in the API's `wrangler.jsonc` closes the album
 comments and the guestbook together.
+
+## Forum
+
+https://hitclubrecords.com/forum/ is an old-school forum: accounts (username and password,
+no email), sections grouped by category, threads with coloured tags, replies with BBCode
+formatting and quotes, profiles, and moderator tools (delete, sticky, lock, move, ban, clean
+out spammers). The page is plain files in `forum/`; everything it shows comes from the
+forum API in `forum-api/` (a Cloudflare Worker with its own D1 database, separate from the
+guestbook's). The API's address is `data-api` on `<main id="forum">` in `forum/index.html`.
+
+Moderating happens on the forum itself: log in with a moderator or admin account and the
+tools show up on threads, posts and profiles. Forgotten passwords: an admin opens the
+person's profile and presses Reset password. Sections, tags and making the first admin:
+see `forum-api/README.md`.
 
 ## Hosting
 

@@ -1,0 +1,81 @@
+# Hitclub forum API
+
+The back end of https://hitclubrecords.com/forum/: a Cloudflare Worker with a D1 (SQLite)
+database. The pages themselves are in `../forum/` and are served by GitHub Pages with the
+rest of the site. Every route is listed at the top of `src/index.js`.
+
+- `src/index.js` — routes, browser access (CORS), the daily clean-up
+- `src/accounts.js` — sign-up, log-in, profiles, bans, roles, password resets
+- `src/board.js` — sections, threads, posts, and keeping the counts right
+- `src/lib.js` — shared helpers (password hashing, text clean-up, spam checks)
+- `migrations/` — the database tables, then the first sections and tags
+
+## How accounts work
+
+- A username and a password. No email. Usernames are 3–20 letters, numbers, spaces and `_ . ! -`.
+- Passwords are stored as PBKDF2-SHA256 hashes (`PBKDF2_ITERATIONS` in `wrangler.jsonc`), never as text.
+- Logging in gives the browser a random token that it keeps in localStorage. Only the token's
+  SHA-256 is stored, and log-ins last 60 days. Changing your password logs you out everywhere else.
+- Roles: `member`, `mod`, `admin`. Moderators delete posts and threads, sticky, lock, move, ban and
+  clean out spammers. Admins can also change roles, give the Artist badge and reset passwords.
+
+## Spam limits
+
+- Sign-up: hidden trap field, 3 accounts per IP address a day, 30 sign-ups an hour site-wide,
+  and the optional Turnstile bot check (`TURNSTILE_SITE_KEY` plus the `TURNSTILE_SECRET` secret).
+- Log-in: 10 wrong passwords per username and 30 per IP address in 15 minutes, then a wait.
+- Posting: one post every 10 seconds, no posting the same thing twice in an hour, 40 posts and
+  6 new threads an hour per person (staff aren't capped), and 600 posts an hour site-wide.
+- IP addresses are only stored scrambled, in the `hits` table, and erased after a day.
+
+## Running it on your computer
+
+```
+npm install
+copy .dev.vars.example .dev.vars
+npm run db:local
+npm run dev
+```
+
+The API runs on http://localhost:8788. Serve the site folder (`python -m http.server 8095` in
+the folder above) and open http://localhost:8095/forum/: on localhost the page uses the local API.
+
+To make yourself admin locally, register on the page, then:
+
+```
+npx wrangler d1 execute DB --local --command "UPDATE users SET role = 'admin' WHERE username_key = 'your name in lowercase'"
+```
+
+## Putting it online (first time)
+
+```
+npx wrangler d1 create hitclub-forum
+```
+
+Put the `database_id` it prints into `wrangler.jsonc`, then:
+
+```
+npm run db:remote
+npm run deploy
+```
+
+The API's address (`https://hitclub-forum.<account>.workers.dev`) must match `data-api` in
+`../forum/index.html` and `connect-src` in that page's Content-Security-Policy line.
+Then register on the live forum and make yourself admin with the same command as above, but
+with `--remote` in place of `--local`.
+
+## Everyday changes
+
+Sections and tags live in the database. Change them with `npx wrangler d1 execute DB --remote --command "…"`:
+
+```sql
+-- rename or reword a section
+UPDATE sections SET name = 'Gigs', description = 'Shows and meetups.' WHERE slug = 'shows';
+-- add one (position orders the forum index; staff_only = 1 means only staff start threads)
+INSERT INTO sections (slug, category, name, description, position) VALUES ('gear', 'Community', 'Gear', 'Synths, mics, tape machines.', 55);
+-- a new tag
+INSERT INTO tags (slug, label, color, position) VALUES ('meme', 'Meme', '#8a6d1f', 90);
+```
+
+Delete a section only once it has no threads. **Closing the forum:** set `READ_ONLY` to
+`"true"` in `wrangler.jsonc` and deploy: everything stays readable, nobody can post or sign up.

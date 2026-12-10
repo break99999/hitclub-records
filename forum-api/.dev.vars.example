@@ -1,0 +1,2 @@
+# Copy to .dev.vars for local development.
+ALLOWED_ORIGINS=http://localhost:8095,http://localhost:8096

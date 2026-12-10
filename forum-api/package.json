@@ -1,0 +1,14 @@
+{
+  "name": "hitclub-forum",
+  "private": true,
+  "description": "Forum API for hitclubrecords.com/forum (Cloudflare Worker + D1)",
+  "scripts": {
+    "dev": "wrangler dev --port 8788",
+    "db:local": "wrangler d1 migrations apply DB --local",
+    "db:remote": "wrangler d1 migrations apply DB --remote",
+    "deploy": "wrangler deploy"
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

@@ -1,0 +1,34 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hitclub-forum",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+  // Once a day: erase old rate-limit rows and expired log-ins.
+  "triggers": { "crons": ["23 4 * * *"] },
+
+  "d1_databases": [
+    {
+      "binding": "DB",
+      "database_name": "hitclub-forum",
+      // From `npx wrangler d1 create hitclub-forum` (see README.md)
+      "database_id": "0c5b472a-4392-48bd-b35b-74059b3c16ea",
+      "migrations_dir": "migrations"
+    }
+  ],
+
+  "vars": {
+    // Sites allowed to use the API from a browser, comma-separated.
+    "ALLOWED_ORIGINS": "https://hitclubrecords.com,https://www.hitclubrecords.com",
+    // "true" makes the forum read-only: everything stays visible, nobody can post or sign up.
+    "READ_ONLY": "false",
+    // Password hashing rounds (10000 to 100000). Higher is safer but takes more CPU per log-in.
+    "PBKDF2_ITERATIONS": "100000",
+    // Optional Cloudflare Turnstile bot check on sign-up. Put the widget's site key here and
+    // its secret key in the TURNSTILE_SECRET secret. Leave empty to turn it off.
+    "TURNSTILE_SITE_KEY": ""
+  }
+  // Secrets (set with `npx wrangler secret put NAME`, never written here):
+  //   TURNSTILE_SECRET  only if TURNSTILE_SITE_KEY is set
+}
