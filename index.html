@@ -1,0 +1,194 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Hitclub Records</title>
+  <meta name="description" content="Hitclub Records, a record label. New: How the Hitclub Stole Christmas, a compilation of 14 artists, out December 18, 2026.">
+  <meta name="theme-color" content="#0a0a0b">
+
+  <link rel="canonical" href="https://hitclubrecords.com/">
+
+  <!-- Link previews (Discord, iMessage, socials) -->
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hitclubrecords.com/">
+  <meta property="og:title" content="Hitclub Records">
+  <meta property="og:description" content="New: How the Hitclub Stole Christmas. 14 artists. Out December 18, 2026.">
+  <meta property="og:image" content="https://hitclubrecords.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="assets/favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="site" href="./">hitclubrecords.com</a>
+      <nav aria-label="Main">
+        <a href="./" aria-current="page">Home</a>
+        <a href="#release">Releases</a>
+        <a href="#roster">Artists</a>
+        <a href="#news">News</a>
+        <a href="#guestbook">Guestbook</a>
+        <a href="mailto:HQ@hitclubrecords.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page">
+
+    <!-- Left column. On phones the two columns merge into one list (see .col in styles.css). -->
+    <div class="col col-side">
+
+      <section class="mod mod-id" aria-labelledby="id-name">
+        <h1 class="id-logo"><img src="assets/logo.webp" width="640" height="236" alt="Hitclub Records"></h1>
+        <div class="mod-body id-info">
+          <p class="id-name" id="id-name">Hitclub Records</p>
+          <p>Record label</p>
+          <p>Releases: 1 · Artists: 14</p>
+          <!-- Change this date whenever the page changes. -->
+          <p class="muted small id-updated">Last updated: 12.10.2026</p>
+        </div>
+      </section>
+
+      <section class="mod mod-player" id="player" aria-labelledby="player-title">
+        <h2 class="mh" id="player-title">HCR001 — Player</h2>
+        <div class="pl-head">
+          <img src="assets/cover-400.webp" width="56" height="56" alt="">
+          <p class="pl-title">How the Hitclub Stole Christmas</p>
+          <button type="button" class="pl-play" id="pl-play" aria-label="Play">
+            <svg class="icon-play" aria-hidden="true" viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg>
+            <svg class="icon-pause" aria-hidden="true" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z"/></svg>
+          </button>
+        </div>
+        <p class="pl-now" id="pl-now" aria-live="polite">01. Healer — it’s a wonderful life</p>
+        <!-- script.js fills this from TRACKS -->
+        <ol class="pl-list" id="pl-list"></ol>
+        <noscript><p class="pl-noscript">Turn on JavaScript to see the tracklist, or <a href="https://howthehitclubstolechristmas.com/#list">see it on the album site</a>.</p></noscript>
+        <button type="button" class="pl-more" id="pl-more" aria-expanded="false" aria-controls="pl-list" hidden>All 14 tracks »</button>
+      </section>
+
+      <section class="mod mod-touch" aria-labelledby="touch-title">
+        <h2 class="mh" id="touch-title">Get in touch</h2>
+        <ul class="touch">
+          <li><a href="mailto:HQ@hitclubrecords.com"><svg aria-hidden="true" viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/><path d="M3 6l9 7 9-7"/></svg>Email us</a></li>
+          <li><a href="#list"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 4h16v16H4z"/><path d="M8 9h8M8 13h8M8 17h5"/></svg>Mailing list</a></li>
+          <li><a href="#guestbook"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M4 5h16v11H9l-5 4z"/></svg>Guestbook</a></li>
+          <li><button type="button" id="share"><svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="6" r="2.5"/><circle cx="18" cy="18" r="2.5"/><path d="M8.2 11l7.6-4M8.2 13l7.6 4"/></svg>Share</button></li>
+        </ul>
+        <p class="share-status small" id="share-status" role="status" aria-live="polite"></p>
+      </section>
+
+      <section class="mod mod-list" id="list" aria-labelledby="list-title">
+        <h2 class="mh" id="list-title">Mailing list</h2>
+        <div class="mod-body">
+          <!-- Our form only collects the address (it has no name, so nothing is sent
+               without JavaScript). script.js hands it to EmailOctopus's form below. -->
+          <form class="signup" id="signup-form">
+            <label for="signup-email">New releases by email.</label>
+            <input id="signup-email" type="email" placeholder="you@example.com" autocomplete="email" required>
+            <button type="submit" class="btn">Sign up</button>
+          </form>
+          <p class="signup-status" id="signup-status" role="status" aria-live="polite"></p>
+          <noscript><p class="signup-status">Turn on JavaScript to sign up.</p></noscript>
+          <p class="fine">
+            Powered by <a href="https://emailoctopus.com/?utm_source=powered_by_form&amp;utm_medium=user_referral" target="_blank" rel="noopener">EmailOctopus</a>.
+            Protected by reCAPTCHA: Google's <a href="https://policies.google.com/privacy" target="_blank" rel="noopener">privacy policy</a>
+            and <a href="https://policies.google.com/terms" target="_blank" rel="noopener">terms</a> apply.
+          </p>
+          <!-- EmailOctopus's own sign-up form (the same one the album site uses, so both
+               fill the same list), kept off screen. It brings the reCAPTCHA spam check;
+               script.js fills it in and submits it. -->
+          <div class="eo-engine visually-hidden" id="eo-engine" aria-hidden="true">
+            <script async src="https://eomail5.com/form/90cae0fa-f32d-11f1-bab0-9d7315eae2d2.js" data-form="90cae0fa-f32d-11f1-bab0-9d7315eae2d2"></script>
+          </div>
+        </div>
+      </section>
+
+    </div>
+
+    <!-- Right column -->
+    <div class="col col-main">
+
+      <section class="mod mod-release" id="release" aria-labelledby="release-title">
+        <h2 class="mh" id="release-title">Latest release</h2>
+        <div class="rel">
+          <img class="rel-cover" src="assets/cover-400.webp" width="400" height="400"
+               alt="Cover of How the Hitclub Stole Christmas: an angel holding a gold star beside a parchment scroll titled Naughty List, listing the fourteen artists">
+          <div class="rel-info">
+            <p class="muted small">HCR001 · Compilation</p>
+            <h3 class="rel-title">How the Hitclub Stole Christmas</h3>
+            <p>Fourteen artists on one naughty list. <span id="rel-when">Out <b>December 18, 2026</b>.</span></p>
+            <p class="rel-count small" id="rel-count" hidden></p>
+            <div class="btns">
+              <a class="btn btn-red" href="https://howthehitclubstolechristmas.com/">Listen</a>
+              <a class="btn" href="https://howthehitclubstolechristmas.com/#list">Tracklist</a>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="mod mod-news" id="news" aria-labelledby="news-title">
+        <h2 class="mh" id="news-title">News</h2>
+        <!-- Newest first. Copy an <article> to add a post. -->
+        <article class="news">
+          <h3>hitclubrecords.com is up</h3>
+          <p class="muted small"><time datetime="2026-12-10">12.10.2026</time></p>
+          <p>Releases, artists and news now live in one place.</p>
+        </article>
+        <article class="news">
+          <h3>HCR001 gets its own site</h3>
+          <p class="muted small"><time datetime="2026-12-08">12.08.2026</time></p>
+          <p>Player, naughty list and comments at <a href="https://howthehitclubstolechristmas.com/">howthehitclubstolechristmas.com</a>.</p>
+        </article>
+      </section>
+
+      <section class="mod mod-roster" id="roster" aria-labelledby="roster-title">
+        <h2 class="mh" id="roster-title">The roster (14)</h2>
+        <!-- Each artist: a photo square, then the name. Until there is a photo the
+             square shows the logo's ball. To add one, swap the <span class="photo">
+             for <img class="photo" src="assets/artists/NAME.webp" alt=""> (square, 200×200). -->
+        <ul class="roster">
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Healer</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">h4rtbrkr</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Untender</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Hermit of Babylon</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">cosolus</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">bleeder</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">GULP!</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">SOVLBIRD</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">a clean break</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">blehh</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">mil3karton</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Slugcat</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">epic fail</span></li>
+          <li><span class="photo" aria-hidden="true"></span><span class="r-name">Dan Desolate</span></li>
+        </ul>
+      </section>
+
+    </div>
+
+    <!-- Full width under both columns. -->
+    <section class="mod mod-guest" id="guestbook" aria-labelledby="guest-title">
+      <h2 class="mh" id="guest-title">Guestbook</h2>
+      <div class="mod-body">
+        <!-- Placeholder until the comments API has a board of its own for this site. -->
+        <p>Opening soon. Everyone signs as Anonymous, like the comments on the <a href="https://howthehitclubstolechristmas.com/#comments">album site</a>.</p>
+      </div>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    © 2026 Hitclub Records · <a href="mailto:HQ@hitclubrecords.com">HQ@hitclubrecords.com</a>
+  </footer>
+
+  <script src="script.js"></script>
+</body>
+</html>

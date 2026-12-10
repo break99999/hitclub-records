@@ -1,0 +1,318 @@
+/* Hitclub Records — dark mid-2000s profile page (mockup I) */
+:root {
+  --bg: #0a0a0b;        /* page */
+  --black: #000;        /* top bar, logo box */
+  --mod: #121315;       /* module body */
+  --well: #0d0e10;      /* sunken strips */
+  --tile: #18191c;      /* buttons, tiles */
+  --line: #27282d;      /* module borders */
+  --line-soft: #1f2024; /* rows inside a module */
+  --text: #c4c0b8;
+  --head: #ece4d0;      /* cream, from the album cover */
+  --muted: #8f8c85;
+  --link: #f0a3a5;
+  --red: #c8242b;       /* album red */
+  --red-dark: #6a1013;
+  --bar-top: #8a171c;   /* module header bar */
+  --bar-bottom: #560d10;
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+
+html { scroll-behavior: smooth; }
+@media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 13px/1.6 Verdana, Tahoma, Geneva, sans-serif;
+}
+
+a { color: var(--link); }
+a:hover { color: #fff; }
+:focus-visible { outline: 1px dotted #fff; outline-offset: 2px; }
+
+h1, h2, h3, p { margin: 0; }
+img { display: block; max-width: 100%; height: auto; }
+button { font: inherit; color: inherit; }
+
+.muted { color: var(--muted); }
+.small { font-size: 11px; }
+
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  margin: -1px; padding: 0;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
+}
+
+.skip {
+  position: absolute;
+  left: 8px; top: -48px;
+  z-index: 10;
+  padding: 8px 12px;
+  background: var(--red);
+  color: #fff;
+}
+.skip:focus { top: 8px; }
+
+/* ---------- top bar ---------- */
+.topbar { background: var(--black); border-bottom: 1px solid #222; }
+.topbar-in {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 0 16px;
+}
+.site { color: var(--head); font-weight: bold; text-decoration: none; }
+.topbar nav { display: flex; flex-wrap: wrap; font-size: 11px; }
+.topbar nav a { display: flex; align-items: center; min-height: 40px; padding: 0 10px; }
+.topbar nav a[aria-current="page"] { color: #fff; font-weight: bold; text-decoration: none; }
+
+/* ---------- layout ---------- */
+.page {
+  max-width: 940px;
+  margin: 0 auto;
+  padding: 20px 16px 28px;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 16px;
+  align-items: flex-start;
+}
+.col { display: flex; flex-direction: column; gap: 16px; }
+.col-side { flex: 1 1 290px; }
+.col-main { flex: 999 1 460px; min-width: 0; }
+.mod-guest { flex: 1 1 100%; }
+
+/* Phones and narrow tablets: one column, in reading order.
+   (Below 800px the two columns no longer fit side by side.) */
+@media (max-width: 800px) {
+  .col { display: contents; }
+  .mod { flex: 1 1 100%; min-width: 0; }
+  .mod-id { order: 1; }
+  .mod-release { order: 2; }
+  .mod-player { order: 3; }
+  .mod-news { order: 4; }
+  .mod-roster { order: 5; }
+  .mod-list { order: 6; }
+  .mod-touch { order: 7; }
+  .mod-guest { order: 8; }
+}
+
+/* ---------- modules ---------- */
+.mod { background: var(--mod); border: 1px solid var(--line); }
+.mh {
+  padding: 7px 12px;
+  background: linear-gradient(var(--bar-top), var(--bar-bottom));
+  border-bottom: 1px solid #000;
+  color: #fff;
+  font: bold 12px Verdana, Tahoma, sans-serif;
+  letter-spacing: .02em;
+}
+.mod-body { padding: 12px 14px; }
+
+/* buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 40px;
+  padding: 0 18px;
+  border: 1px solid #000;
+  background: linear-gradient(#2c2d33, #17181b);
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.08);
+  color: var(--head);
+  font: bold 12px Verdana, Tahoma, sans-serif;
+  text-decoration: none;
+  cursor: pointer;
+}
+.btn:hover { background: linear-gradient(#3a3b42, #1d1e22); color: #fff; }
+.btn-red { background: linear-gradient(var(--red), var(--red-dark)); box-shadow: inset 0 1px 0 rgba(255,255,255,.25); color: #fff; }
+.btn-red:hover { background: linear-gradient(#dd2f36, #7d1317); }
+.btn:disabled { opacity: .6; cursor: default; }
+
+/* ---------- identity ---------- */
+.id-logo { padding: 22px 18px; background: var(--black); border-bottom: 1px solid var(--line); }
+.id-logo img { width: 100%; }
+.id-info { display: flex; flex-direction: column; gap: 2px; }
+.id-name { margin-bottom: 4px; font: bold 18px Verdana, sans-serif; color: var(--head); }
+.id-updated { margin-top: 6px; }
+
+/* ---------- player ---------- */
+.pl-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 10px 12px;
+  background: var(--well);
+  border-bottom: 1px solid var(--line);
+}
+.pl-head img { width: 56px; height: 56px; object-fit: cover; border: 1px solid #000; flex: 0 0 56px; }
+.pl-title { flex: 1; font-weight: bold; color: var(--head); line-height: 1.35; }
+.pl-play {
+  flex: 0 0 44px;
+  width: 44px; height: 44px;
+  border-radius: 50%;
+  border: 1px solid #000;
+  background: linear-gradient(var(--red), var(--red-dark));
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.25);
+  color: #fff;
+  display: inline-flex; align-items: center; justify-content: center;
+  padding: 0;
+  cursor: pointer;
+}
+.pl-play svg { width: 16px; height: 16px; fill: currentColor; }
+.pl-play .icon-pause, .is-playing .pl-play .icon-play { display: none; }
+.is-playing .pl-play .icon-pause { display: block; }
+.pl-now {
+  padding: 6px 12px;
+  border-bottom: 1px solid var(--line);
+  background: #070708;
+  color: var(--link);
+  font: 11px/1.5 'Courier New', monospace;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.pl-list { margin: 0; padding: 0; list-style: none; }
+.pl-list li { border-bottom: 1px solid var(--line-soft); }
+.pl-list li.is-extra { display: none; }
+.pl-list.is-open li.is-extra { display: block; }
+.trk {
+  display: flex;
+  align-items: baseline;
+  gap: 8px;
+  width: 100%;
+  min-height: 32px;
+  padding: 6px 12px;
+  border: 0;
+  background: none;
+  font-size: 11px;
+  text-align: left;
+  cursor: pointer;
+}
+.trk:hover { background: var(--tile); }
+.trk[aria-current="true"] { background: #1c1416; }
+.trk-n { color: var(--muted); }
+.trk b { color: var(--head); }
+.pl-more {
+  display: block;
+  width: 100%;
+  min-height: 36px;
+  padding: 8px 12px;
+  border: 0;
+  background: none;
+  color: var(--link);
+  font-size: 11px;
+  text-align: right;
+  cursor: pointer;
+}
+.pl-more:hover { color: #fff; }
+.pl-noscript { padding: 10px 12px; font-size: 11px; }
+
+/* ---------- get in touch ---------- */
+.touch {
+  margin: 0;
+  padding: 8px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 4px;
+}
+.touch a, .touch button {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 40px;
+  padding: 0 8px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  color: var(--link);
+  text-decoration: none;
+  cursor: pointer;
+}
+.touch a:hover, .touch button:hover { color: #fff; border-color: #3a3b41; }
+.touch svg { width: 16px; height: 16px; flex: 0 0 16px; fill: none; stroke: currentColor; stroke-width: 1.8; }
+.share-status { padding: 0 12px; color: var(--muted); }
+.share-status:not(:empty) { padding-bottom: 8px; }
+
+/* ---------- mailing list ---------- */
+.signup { display: flex; flex-direction: column; gap: 8px; }
+.signup label { display: block; }
+input[type="email"], textarea {
+  min-height: 40px;
+  padding: 0 8px;
+  border: 1px solid #000;
+  box-shadow: 0 0 0 1px #2f3036;
+  background: var(--bg);
+  color: var(--head);
+  font: 13px Verdana, sans-serif;
+}
+.signup-status { margin-top: 8px; color: var(--head); }
+.signup-status:empty { display: none; }
+.signup-status.is-error { color: var(--link); }
+.fine { margin-top: 10px; font-size: 10px; line-height: 1.5; color: var(--muted); }
+
+/* ---------- latest release ---------- */
+.rel { display: flex; flex-wrap: wrap; gap: 16px; padding: 14px; }
+.rel-cover {
+  flex: 0 1 200px;
+  width: 200px;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  align-self: flex-start;
+  border: 1px solid #000;
+  box-shadow: 0 0 0 1px #2f3036;
+}
+.rel-info { flex: 1 1 220px; display: flex; flex-direction: column; gap: 8px; }
+.rel-title { font: bold 24px/1.2 Verdana, sans-serif; color: var(--head); }
+.rel-info b { color: var(--head); }
+.rel-count { padding: 6px 10px; background: var(--well); border: 1px solid var(--line); }
+.rel-count b { color: var(--link); }
+.btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+/* ---------- news ---------- */
+.news { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }
+.news:last-child { border-bottom: 0; }
+.news h3 { font: bold 13px Verdana, sans-serif; color: var(--head); }
+.news .muted { margin-bottom: 4px; }
+
+/* ---------- roster ---------- */
+.roster {
+  margin: 0;
+  padding: 14px;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(96px, 1fr));
+  gap: 14px 12px;
+  text-align: center;
+  font-size: 11px;
+  line-height: 1.35;
+}
+.photo {
+  display: block;
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+  background: #1d1e22 url("assets/mark.svg") center / 46% no-repeat;
+  border: 1px solid #2f3036;
+}
+.r-name { display: block; margin-top: 6px; color: var(--head); overflow-wrap: anywhere; }
+
+/* ---------- footer ---------- */
+.foot {
+  padding: 14px 16px 28px;
+  border-top: 1px solid #1c1d20;
+  text-align: center;
+  font-size: 10px;
+  color: var(--muted);
+}
