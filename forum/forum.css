@@ -339,7 +339,7 @@ a.f-tag:hover { color: #fff; filter: brightness(1.15); }
 .f-fields-row { display: flex; flex-direction: row; flex-wrap: wrap; gap: 10px 14px; align-items: flex-end; }
 .f-narrow { max-width: 460px; }
 .f-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
-.f-field label { font-size: 11px; color: var(--muted); }
+.f-field label, .f-label { font-size: 11px; color: var(--muted); }
 .f-field-tag { flex: 0 0 160px; }
 .f-field-grow { flex: 1 1 260px; }
 .f-row { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 10px; }
@@ -392,7 +392,7 @@ input[type="url"] {
 .f-recent-t:hover { text-decoration: underline; }
 .f-recent-x { overflow-wrap: anywhere; }
 .f-staff .f-pad { background: var(--well); }
-.f-ac-preview { flex: none; }
+.f-ac-preview { flex: none; align-self: flex-start; }
 
 /* ---------- phones ---------- */
 @media (max-width: 760px) {

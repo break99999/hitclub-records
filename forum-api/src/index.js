@@ -8,6 +8,7 @@
  *   GET    /threads/ID?page=N|last      one thread's posts, 20 a page
  *   GET    /posts/ID/where              { thread_id, page } for a link to one post
  *   GET    /users/NAME                  a profile and its latest posts
+ *   GET    /avatars/ID/VERSION          an uploaded profile picture
  *
  * Accounts
  *   POST   /register                    { username, password, website, turnstile? } -> { token, me }
@@ -17,6 +18,8 @@
  *   PATCH  /me                          { title?, avatar_url?, bio? }
  *   POST   /me/password                 { current, password }
  *   POST   /me/logout-all               ends every log-in of this account
+ *   POST   /me/avatar                   body: the picture itself (JPEG or WebP, 100 KB, 512 × 512 at most)
+ *   DELETE /me/avatar                   removes your picture, uploaded or linked
  *
  * Posting (logged in, not banned)
  *   POST   /threads                     { section, title, blurb?, tag?, body } -> { thread_id, post_id }
@@ -29,7 +32,8 @@
  * Staff
  *   POST   /users/ID/ban                { days? (none: for good), reason? }
  *   POST   /users/ID/unban
- *   POST   /users/ID/purge              deletes all their threads and posts (spam clean-up)
+ *   POST   /users/ID/purge              deletes all their threads, posts and picture (spam clean-up)
+ *   DELETE /users/ID/avatar             removes their picture
  *   PATCH  /users/ID                    admins: { role?, artist? }
  *   POST   /users/ID/password           admins: sets a temporary password -> { password }
  *
@@ -47,6 +51,7 @@ const ROUTES = [
   ['GET', /^\/threads\/(\d{1,12})$/, board.thread],
   ['GET', /^\/posts\/(\d{1,12})\/where$/, board.wherePost],
   ['GET', /^\/users\/([^/]{1,120})$/, accounts.profile],
+  ['GET', /^\/avatars\/(\d{1,12})\/([a-z0-9]{1,16})$/, accounts.serveAvatar],
   ['POST', /^\/register$/, accounts.register],
   ['POST', /^\/login$/, accounts.login],
   ['POST', /^\/logout$/, accounts.logout],
@@ -54,6 +59,8 @@ const ROUTES = [
   ['PATCH', /^\/me$/, accounts.editMe],
   ['POST', /^\/me\/password$/, accounts.changePassword],
   ['POST', /^\/me\/logout-all$/, accounts.logoutAll],
+  ['POST', /^\/me\/avatar$/, accounts.uploadAvatar],
+  ['DELETE', /^\/me\/avatar$/, accounts.removeAvatar],
   ['POST', /^\/threads$/, board.createThread],
   ['POST', /^\/threads\/(\d{1,12})\/posts$/, board.reply],
   ['PATCH', /^\/threads\/(\d{1,12})$/, board.editThread],
@@ -63,6 +70,7 @@ const ROUTES = [
   ['POST', /^\/users\/(\d{1,12})\/ban$/, accounts.ban],
   ['POST', /^\/users\/(\d{1,12})\/unban$/, accounts.unban],
   ['POST', /^\/users\/(\d{1,12})\/purge$/, accounts.purge],
+  ['DELETE', /^\/users\/(\d{1,12})\/avatar$/, accounts.clearAvatar],
   ['PATCH', /^\/users\/(\d{1,12})$/, accounts.editUser],
   ['POST', /^\/users\/(\d{1,12})\/password$/, accounts.resetPassword],
 ];

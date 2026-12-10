@@ -199,3 +199,74 @@ export function corsHeaders(env, origin) {
   }
   return h;
 }
+
+/* ---------------- uploads ---------------- */
+
+// The raw request body, refused as soon as it passes max bytes.
+export async function readBytes(request, max) {
+  if (Number(request.headers.get('Content-Length') || 0) > max) fail(413, 'That file is too big.');
+  if (!request.body) return new Uint8Array(0);
+  const reader = request.body.getReader();
+  const parts = [];
+  let size = 0;
+  for (;;) {
+    const { done, value } = await reader.read();
+    if (done) break;
+    size += value.byteLength;
+    if (size > max) {
+      reader.cancel().catch(() => {});
+      fail(413, 'That file is too big.');
+    }
+    parts.push(value);
+  }
+  const out = new Uint8Array(size);
+  let at = 0;
+  for (const p of parts) { out.set(p, at); at += p.byteLength; }
+  return out;
+}
+
+// What a picture really is, read from its own bytes (never from what the browser says):
+// { type, width, height, animated }, or null for anything but JPEG and WebP.
+export function imageInfo(b) {
+  const n = b.length;
+  const be16 = (i) => (b[i] << 8) | b[i + 1];
+  const le16 = (i) => b[i] | (b[i + 1] << 8);
+  const le24 = (i) => b[i] | (b[i + 1] << 8) | (b[i + 2] << 16);
+  const ascii = (i, len) => String.fromCharCode(...b.subarray(i, i + len));
+
+  if (n > 3 && b[0] === 0xFF && b[1] === 0xD8 && b[2] === 0xFF) {
+    // JPEG: walk the segments to the frame header, which holds the size.
+    let i = 2;
+    while (i + 9 < n) {
+      if (b[i] !== 0xFF) return null;
+      const m = b[i + 1];
+      if (m === 0xFF) { i += 1; continue; }
+      if (m === 0xD8 || m === 0x01 || (m >= 0xD0 && m <= 0xD7)) { i += 2; continue; }
+      if (m === 0xDA || m === 0xD9) return null; // image data before any size: broken
+      if (m >= 0xC0 && m <= 0xCF && m !== 0xC4 && m !== 0xC8 && m !== 0xCC) {
+        return { type: 'image/jpeg', height: be16(i + 5), width: be16(i + 7), animated: false };
+      }
+      i += 2 + be16(i + 2);
+    }
+    return null;
+  }
+
+  if (n > 30 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
+    const chunk = ascii(12, 4);
+    if (chunk === 'VP8 ' && b[23] === 0x9D && b[24] === 0x01 && b[25] === 0x2A) {
+      return { type: 'image/webp', width: le16(26) & 0x3FFF, height: le16(28) & 0x3FFF, animated: false };
+    }
+    if (chunk === 'VP8L' && b[20] === 0x2F) {
+      return {
+        type: 'image/webp',
+        width: 1 + (b[21] | ((b[22] & 0x3F) << 8)),
+        height: 1 + (((b[22] & 0xC0) >> 6) | (b[23] << 2) | ((b[24] & 0x0F) << 10)),
+        animated: false,
+      };
+    }
+    if (chunk === 'VP8X') {
+      return { type: 'image/webp', width: 1 + le24(24), height: 1 + le24(27), animated: Boolean(b[20] & 0x02) };
+    }
+  }
+  return null;
+}

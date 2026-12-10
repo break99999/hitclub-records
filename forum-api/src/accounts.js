@@ -1,7 +1,7 @@
 /* Accounts: signing up, logging in, profiles, and the staff tools for people (ban, roles, resets). */
 
 import {
-  DAY, MINUTE, fail, readJson, clean, oneLine, safeUrl, int,
+  DAY, HOUR, MINUTE, fail, readJson, readBytes, imageInfo, clean, oneLine, safeUrl, int,
   randomToken, sha256hex, iterations, hashPassword, checkPassword, tempPassword,
   ipHash, turnstileOn, passesTurnstile,
 } from './lib.js';
@@ -21,6 +21,9 @@ const SIGNUPS_PER_HOUR_ALL = 30;
 const LOGIN_FAILS_PER_IP = 30;     // per 15 minutes
 const LOGIN_FAILS_PER_NAME = 10;   // per 15 minutes
 const LOGIN_WINDOW = 15 * MINUTE;
+const AVATAR_MAX_BYTES = 100_000; // the page sends 256 × 256, usually 10–30 KB
+const AVATAR_MAX_SIDE = 512;
+const AVATARS_PER_HOUR = 10;
 
 // Letters, numbers, spaces and _ . ! - (ASCII only, so nobody can pass as someone else with look-alike letters).
 const NAME_RE = /^[A-Za-z0-9](?:[A-Za-z0-9 _.!-]*[A-Za-z0-9_.!-])?$/;
@@ -33,6 +36,8 @@ export const isStaff = (u) => Boolean(u) && (u.role === 'mod' || u.role === 'adm
 export const isAdmin = (u) => Boolean(u) && u.role === 'admin';
 export const isBanned = (u, now) => Boolean(u) && u.banned_until != null && u.banned_until > now;
 
+// An uploaded picture (stored here) rather than a link to one elsewhere.
+const isUpload = (url) => typeof url === 'string' && url.startsWith('/avatars/');
 export const nameKey = (name) => String(name).trim().replace(/\s+/g, ' ').toLowerCase();
 
 /* ---------------- who is asking ---------------- */
@@ -238,7 +243,8 @@ export async function editMe(c) {
   }
   if ('avatar_url' in data) {
     const raw = typeof data.avatar_url === 'string' ? data.avatar_url.trim() : '';
-    if (!raw) next.avatar_url = null;
+    if (raw && raw === user.avatar_url) { /* unchanged, e.g. an uploaded picture's own address */ }
+    else if (!raw) next.avatar_url = null;
     else {
       next.avatar_url = safeUrl(raw, { httpsOnly: true });
       if (!next.avatar_url) fail(400, 'The picture needs to be an https:// address.');
@@ -251,9 +257,74 @@ export async function editMe(c) {
     next.bio = bio || null;
   }
 
-  const row = await c.env.DB.prepare('UPDATE users SET title = ?1, avatar_url = ?2, bio = ?3 WHERE id = ?4 RETURNING *')
-    .bind(next.title, next.avatar_url, next.bio, user.id).first();
-  return { me: selfUser(row, c.now) };
+  const DB = c.env.DB;
+  const [res] = await DB.batch([
+    DB.prepare('UPDATE users SET title = ?1, avatar_url = ?2, bio = ?3 WHERE id = ?4 RETURNING *')
+      .bind(next.title, next.avatar_url, next.bio, user.id),
+    // A link replaced an uploaded picture: the file isn't needed any more.
+    ...(isUpload(user.avatar_url) && next.avatar_url !== user.avatar_url
+      ? [DB.prepare('DELETE FROM avatars WHERE user_id = ?1').bind(user.id)] : []),
+  ]);
+  return { me: selfUser(res.results[0], c.now) };
+}
+
+/* ---------------- profile pictures ---------------- */
+
+// A picture from the account page, which has already cropped it square and shrunk it.
+// Checked again here from its own bytes: JPEG or WebP, still, 512 × 512 at most.
+export async function uploadAvatar(c) {
+  const user = requirePoster(c);
+  const bytes = await readBytes(c.request, AVATAR_MAX_BYTES);
+  const info = imageInfo(bytes);
+  if (!info) fail(415, 'That picture couldn’t be used. Try a JPEG or PNG.');
+  if (info.animated) fail(415, 'Moving pictures can’t be profile pictures.');
+  if (!info.width || !info.height || info.width > AVATAR_MAX_SIDE || info.height > AVATAR_MAX_SIDE) {
+    fail(400, `Pictures can be ${AVATAR_MAX_SIDE} × ${AVATAR_MAX_SIDE} pixels at most.`);
+  }
+  const DB = c.env.DB;
+  const recent = await DB.prepare("SELECT COUNT(*) AS n FROM hits WHERE kind = 'avatar' AND key = ?1 AND at > ?2")
+    .bind(String(user.id), c.now - HOUR).first();
+  if (recent.n >= AVATARS_PER_HOUR) fail(429, 'You’ve changed your picture a lot this hour. Try again later.');
+
+  const path = `/avatars/${user.id}/${c.now.toString(36)}`;
+  const [, res] = await DB.batch([
+    DB.prepare(`INSERT INTO avatars (user_id, type, data, created_at) VALUES (?1, ?2, ?3, ?4)
+        ON CONFLICT (user_id) DO UPDATE SET type = excluded.type, data = excluded.data, created_at = excluded.created_at`)
+      .bind(user.id, info.type, bytes.buffer, c.now),
+    DB.prepare('UPDATE users SET avatar_url = ?1 WHERE id = ?2 RETURNING *').bind(path, user.id),
+    DB.prepare("INSERT INTO hits (kind, key, at) VALUES ('avatar', ?1, ?2)").bind(String(user.id), c.now),
+  ]);
+  return { me: selfUser(res.results[0], c.now) };
+}
+
+// The picture itself. Its address changes with every upload, so browsers may keep it for good.
+export async function serveAvatar(c) {
+  const row = await c.env.DB.prepare('SELECT type, data, created_at FROM avatars WHERE user_id = ?1')
+    .bind(int(c.params[0], 0)).first();
+  if (!row) {
+    return new Response('Not found.', { status: 404, headers: { 'Content-Type': 'text/plain; charset=utf-8', 'Cache-Control': 'no-store' } });
+  }
+  const current = row.created_at.toString(36) === c.params[1];
+  return new Response(new Uint8Array(row.data), {
+    headers: {
+      'Content-Type': row.type,
+      'Cache-Control': current ? 'public, max-age=31536000, immutable' : 'public, max-age=300',
+      'X-Content-Type-Options': 'nosniff',
+      'Content-Security-Policy': "default-src 'none'; sandbox",
+      'Cross-Origin-Resource-Policy': 'cross-origin',
+    },
+  });
+}
+
+// Your own picture, uploaded or linked.
+export async function removeAvatar(c) {
+  const user = requireUser(c);
+  const DB = c.env.DB;
+  const [, res] = await DB.batch([
+    DB.prepare('DELETE FROM avatars WHERE user_id = ?1').bind(user.id),
+    DB.prepare('UPDATE users SET avatar_url = NULL WHERE id = ?1 RETURNING *').bind(user.id),
+  ]);
+  return { me: selfUser(res.results[0], c.now) };
 }
 
 export async function changePassword(c) {
@@ -329,6 +400,18 @@ export async function ban(c) {
   return { ok: true, banned_until: until };
 }
 
+// A picture that breaks the rules.
+export async function clearAvatar(c) {
+  const actor = requireStaff(c);
+  const u = await target(c);
+  mayModerate(actor, u);
+  await c.env.DB.batch([
+    c.env.DB.prepare('DELETE FROM avatars WHERE user_id = ?1').bind(u.id),
+    c.env.DB.prepare('UPDATE users SET avatar_url = NULL WHERE id = ?1').bind(u.id),
+  ]);
+  return { ok: true };
+}
+
 export async function unban(c) {
   requireStaff(c);
   const u = await target(c);
@@ -368,7 +451,7 @@ export async function resetPassword(c) {
   return { password };
 }
 
-// Spam clean-up: deletes every thread someone started and every post they wrote.
+// Spam clean-up: deletes every thread someone started, every post they wrote and their picture.
 export async function purge(c) {
   const actor = requireStaff(c);
   const u = await target(c);
@@ -389,6 +472,8 @@ export async function purge(c) {
     DB.prepare('DELETE FROM threads WHERE user_id = ?1').bind(u.id),
     DB.prepare('DELETE FROM posts WHERE user_id = ?1').bind(u.id),
     ...recount(DB, { threads: others.results.map((r) => r.thread_id), sections, users }),
+    DB.prepare('DELETE FROM avatars WHERE user_id = ?1').bind(u.id),
+    DB.prepare('UPDATE users SET avatar_url = NULL WHERE id = ?1').bind(u.id),
   ]);
   return { ok: true, threads_deleted: ownIds.length, replies_deleted: gone.meta.changes };
 }

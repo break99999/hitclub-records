@@ -16,13 +16,24 @@ rest of the site. Every route is listed at the top of `src/index.js`.
 - Passwords are stored as PBKDF2-SHA256 hashes (`PBKDF2_ITERATIONS` in `wrangler.jsonc`), never as text.
 - Logging in gives the browser a random token that it keeps in localStorage. Only the token's
   SHA-256 is stored, and log-ins last 60 days. Changing your password logs you out everywhere else.
-- Roles: `member`, `mod`, `admin`. Moderators delete posts and threads, sticky, lock, move, ban and
-  clean out spammers. Admins can also change roles, give the Artist badge and reset passwords.
+- Roles: `member`, `mod`, `admin`. Moderators delete posts and threads, sticky, lock, move, ban,
+  remove profile pictures and clean out spammers. Admins can also change roles, give the Artist
+  badge and reset passwords.
+
+## Profile pictures
+
+People upload one on their account page, or paste an https link instead. The page crops the
+picture to a square, shrinks it to 256 × 256 and turns it into WebP (JPEG where the browser
+can't make WebP), which also drops hidden data such as where a photo was taken. GIFs stop moving.
+The API checks it again from its own bytes (JPEG or WebP, still, 512 × 512 and 100 KB at most,
+10 changes an hour) and keeps it in the `avatars` table. It's served at
+`/avatars/<user id>/<version>`, and `users.avatar_url` holds that address while someone has one.
+Removing a picture, replacing it with a link or "Delete all their posts" deletes the stored file.
 
 ## Spam limits
 
 - Sign-up: hidden trap field, 3 accounts per IP address a day, 30 sign-ups an hour site-wide,
-  and the optional Turnstile bot check (`TURNSTILE_SITE_KEY` plus the `TURNSTILE_SECRET` secret).
+  and the Turnstile bot check (see below).
 - Log-in: 10 wrong passwords per username and 30 per IP address in 15 minutes, then a wait.
 - Posting: one post every 10 seconds, no posting the same thing twice in an hour, 40 posts and
   6 new threads an hour per person (staff aren't capped), and 600 posts an hour site-wide.
@@ -63,6 +74,19 @@ The API's address (`https://hitclub-forum.<account>.workers.dev`) must match `da
 `../forum/index.html` and `connect-src` in that page's Content-Security-Policy line.
 Then register on the live forum and make yourself admin with the same command as above, but
 with `--remote` in place of `--local`.
+
+## Turnstile bot check on sign-up
+
+It's on when both of these are set, and off when either is missing:
+
+1. In the Cloudflare dashboard, Turnstile → Add widget: hostnames `hitclubrecords.com` and
+   `www.hitclubrecords.com`, mode Managed. It gives a site key and a secret key.
+2. The secret key, set from this folder (it asks for it; it never goes in a file):
+   `npx wrangler secret put TURNSTILE_SECRET`
+3. The site key (public) as `TURNSTILE_SITE_KEY` in `wrangler.jsonc`, then `npm run deploy`.
+
+To try it locally, put Cloudflare's test keys in `.dev.vars` (see `.dev.vars.example`) and
+restart `npm run dev`.
 
 ## Everyday changes
 

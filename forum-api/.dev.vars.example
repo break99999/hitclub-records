@@ -1,2 +1,6 @@
 # Copy to .dev.vars for local development.
 ALLOWED_ORIGINS=http://localhost:8095,http://localhost:8096
+# Turnstile locally: Cloudflare's published test keys. This secret always passes;
+# 2x0000000000000000000000000000000AA always fails.
+# TURNSTILE_SITE_KEY=1x00000000000000000000AA
+# TURNSTILE_SECRET=1x0000000000000000000000000000000AA

@@ -27,7 +27,7 @@
     "PBKDF2_ITERATIONS": "100000",
     // Optional Cloudflare Turnstile bot check on sign-up. Put the widget's site key here and
     // its secret key in the TURNSTILE_SECRET secret. Leave empty to turn it off.
-    "TURNSTILE_SITE_KEY": ""
+    "TURNSTILE_SITE_KEY": "0x4AAAAAAGpyH1aC9YULY10I"
   }
   // Secrets (set with `npx wrangler secret put NAME`, never written here):
   //   TURNSTILE_SECRET  only if TURNSTILE_SITE_KEY is set

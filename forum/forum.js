@@ -35,6 +35,7 @@
   let token = store('get', TOKEN_KEY) || '';
   let me = null;
   let config = { read_only: false, turnstile: null };
+  let configLoaded = false; // the API's answer brings the real settings (bot check, read-only)
 
   /* ---------------- small helpers ---------------- */
 
@@ -110,8 +111,12 @@
     try { const u = new URL(value); return u.protocol === 'https:' ? u.href : null; } catch (e) { return null; }
   }
 
+  // Uploaded pictures come as '/avatars/ID/VERSION' on the API; others are https links.
+  const isUpload = (url) => /^\/avatars\/\d+\/[a-z0-9]+$/.test(url || '');
+  const avatarSrc = (url) => (isUpload(url) ? API + url : url ? httpsUrl(url) : null);
+
   function avatar(user, size) {
-    const src = user && user.avatar_url && httpsUrl(user.avatar_url);
+    const src = user && avatarSrc(user.avatar_url);
     const box = src
       ? h('img', { class: 'f-av', src, alt: '', width: size, height: size, loading: 'lazy', referrerpolicy: 'no-referrer' })
       : h('span', { class: 'f-av', 'aria-hidden': 'true' });
@@ -208,16 +213,17 @@
 
   async function api(method, path, body) {
     const headers = { Accept: 'application/json' };
-    if (body !== undefined) headers['Content-Type'] = 'application/json';
+    const file = body instanceof Blob; // a picture goes as itself, everything else as JSON
+    if (body !== undefined) headers['Content-Type'] = file ? body.type : 'application/json';
     if (token) headers.Authorization = 'Bearer ' + token;
     let res;
     try {
-      res = await fetch(API + path, { method, headers, body: body !== undefined ? JSON.stringify(body) : undefined });
+      res = await fetch(API + path, { method, headers, body: body === undefined ? undefined : file ? body : JSON.stringify(body) });
     } catch (e) {
       throw new ApiError(0, { error: 'Couldn’t reach the forum. Check your connection and try again.' });
     }
     const data = await res.json().catch(() => ({}));
-    if (data.config) config = data.config;
+    if (data.config) { config = data.config; configLoaded = true; }
     if ('me' in data) setMe(data.me);
     if (!res.ok) {
       if (data.code === 'login') setToken('');
@@ -719,13 +725,21 @@
       }
       out.push(h('div', { class: 'f-row' },
         h('button', { class: 'btn', type: 'button', onclick: async () => {
-          if (!window.confirm('Delete every thread and post by ' + u.username + '? This is for spam and can’t be undone.')) return;
+          if (!window.confirm('Delete every thread and post by ' + u.username + ', and their picture? This is for spam and can’t be undone.')) return;
           try {
             const r = await api('POST', '/users/' + u.id + '/purge', {});
             status(st, 'Deleted ' + r.threads_deleted + ' threads and ' + r.replies_deleted + ' other posts.');
           } catch (err) { status(st, err.message, true); }
         } }, 'Delete all their posts'),
         h('span', { class: 'small muted' }, 'For spammers. Ban them first.')));
+      if (u.avatar_url) {
+        out.push(h('div', { class: 'f-row' },
+          h('button', { class: 'btn', type: 'button', onclick: async () => {
+            if (!window.confirm('Remove ' + u.username + '’s picture?')) return;
+            try { await api('DELETE', '/users/' + u.id + '/avatar'); refresh(); } catch (err) { status(st, err.message, true); }
+          } }, 'Remove picture'),
+          h('span', { class: 'small muted' }, 'For pictures that break the rules.')));
+      }
     }
 
     if (isAdmin(me)) {
@@ -765,15 +779,54 @@
 
     // Profile
     const title = h('input', { type: 'text', id: 'f-ac-title', maxlength: '40', value: me.title || '' });
-    const pic = h('input', { type: 'url', id: 'f-ac-pic', maxlength: '500', placeholder: 'https://…', value: me.avatar_url || '' });
+    // The link box only shows a linked picture; an uploaded one stays put unless the box changes.
+    const linkOf = (m) => (m && m.avatar_url && !isUpload(m.avatar_url) ? m.avatar_url : '');
+    let picStart = linkOf(me);
+    const pic = h('input', { type: 'url', id: 'f-ac-pic', maxlength: '500', placeholder: 'https://…', value: picStart });
     const bio = h('textarea', { id: 'f-ac-bio', rows: '5', maxlength: '800' });
     bio.value = me.bio || '';
     const preview = h('div', { class: 'f-ac-preview' }, avatar(me, 96));
-    pic.addEventListener('change', () => preview.replaceChildren(avatar({ avatar_url: pic.value.trim() }, 96)));
+    const file = h('input', { type: 'file', accept: 'image/*', hidden: true });
+    const upBtn = h('button', { class: 'btn', type: 'button', disabled: !canPost(), onclick: () => file.click() }, 'Upload a picture');
+    const rmBtn = h('button', { class: 'btn', type: 'button', hidden: !me.avatar_url }, 'Remove');
+    const stPic = h('p', { class: 'f-status', role: 'status', 'aria-live': 'polite' });
+    const showPic = () => {
+      preview.replaceChildren(avatar(me, 96));
+      rmBtn.hidden = !me.avatar_url;
+      pic.value = picStart = linkOf(me);
+    };
+    pic.addEventListener('change', () => preview.replaceChildren(avatar(pic.value.trim() ? { avatar_url: pic.value.trim() } : me, 96)));
+    file.addEventListener('change', async () => {
+      const f = file.files && file.files[0];
+      file.value = '';
+      if (!f) return;
+      upBtn.disabled = true;
+      status(stPic, 'Uploading…');
+      try {
+        await api('POST', '/me/avatar', await shrinkPicture(f));
+        showPic();
+        status(stPic, 'Picture saved.');
+      } catch (err) { status(stPic, err.message, true); }
+      upBtn.disabled = !canPost();
+    });
+    rmBtn.addEventListener('click', async () => {
+      status(stPic, 'Removing…');
+      try {
+        await api('DELETE', '/me/avatar');
+        showPic();
+        status(stPic, 'Picture removed.');
+      } catch (err) { status(stPic, err.message, true); }
+    });
+
     const st1 = h('p', { class: 'f-status', role: 'status', 'aria-live': 'polite' });
     const profileForm = h('form', { class: 'f-pad f-fields', novalidate: true },
       h('div', { class: 'f-fields-row' }, preview, h('div', { class: 'f-field-grow f-fields' },
-        field('Picture (an https:// link to an image, square works best)', pic, 'f-ac-pic'),
+        h('div', { class: 'f-field' },
+          h('span', { class: 'f-label' }, 'Picture'),
+          h('div', { class: 'f-row' }, upBtn, rmBtn, file),
+          h('p', { class: 'small muted' }, 'JPEG, PNG, WebP or GIF. It’s cropped to a square and shrunk to 256 × 256 (GIFs stop moving).'),
+          stPic),
+        field('Or a link to a picture (https://…)', pic, 'f-ac-pic'),
         field('Title (shows under your name on every post)', title, 'f-ac-title'))),
       field('About you', bio, 'f-ac-bio'),
       h('div', { class: 'f-row' }, h('button', { class: 'btn btn-red', type: 'submit', disabled: !canPost() }, 'Save profile')),
@@ -781,8 +834,11 @@
     profileForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       status(st1, 'Saving…');
+      const changes = { title: title.value, bio: bio.value };
+      if (pic.value.trim() !== picStart) changes.avatar_url = pic.value;
       try {
-        await api('PATCH', '/me', { title: title.value, avatar_url: pic.value, bio: bio.value });
+        await api('PATCH', '/me', changes);
+        showPic();
         status(st1, 'Saved.');
       } catch (err) { status(st1, err.message, true); }
     });
@@ -1005,6 +1061,35 @@
     return sel;
   }
 
+  /* ---------------- profile pictures ---------------- */
+
+  const PIC_SIDE = 256;
+  const PIC_MAX_BYTES = 100000; // the API's AVATAR_MAX_BYTES
+
+  // Any picture the browser can open, cropped to the middle square and shrunk, as WebP
+  // (or JPEG where the browser can't make WebP). Redrawing it also drops hidden data
+  // such as where a photo was taken.
+  async function shrinkPicture(f) {
+    if (f.type && !f.type.startsWith('image/')) throw new Error('That file isn’t a picture.');
+    if (f.size > 25 * 1024 * 1024) throw new Error('That picture is too big (25 MB at most).');
+    let bmp;
+    try { bmp = await createImageBitmap(f); } catch (e) { throw new Error('That picture couldn’t be opened. Try a JPEG or PNG.'); }
+    const crop = Math.min(bmp.width, bmp.height);
+    const side = Math.min(PIC_SIDE, crop);
+    const canvas = h('canvas', { width: side, height: side });
+    const ctx = canvas.getContext('2d');
+    ctx.imageSmoothingQuality = 'high';
+    ctx.drawImage(bmp, (bmp.width - crop) / 2, (bmp.height - crop) / 2, crop, crop, 0, 0, side, side);
+    if (bmp.close) bmp.close();
+    const encode = (type, q) => new Promise((resolve) => canvas.toBlob(resolve, type, q));
+    for (const q of [0.88, 0.75, 0.6, 0.45]) {
+      let blob = await encode('image/webp', q);
+      if (!blob || blob.type !== 'image/webp') blob = await encode('image/jpeg', q);
+      if (blob && blob.size <= PIC_MAX_BYTES) return blob;
+    }
+    throw new Error('That picture couldn’t be made small enough.');
+  }
+
   /* ---------------- bot check (only if Turnstile is on in the API) ---------------- */
 
   let turnstileScript;
@@ -1107,7 +1192,8 @@
       else if (q.has('u')) await viewProfile(q.get('u'));
       else if (q.has('account')) await viewAccount();
       else if (q.has('login') || q.has('register')) {
-        if (token && !me) await api('GET', '/me').catch(() => null);
+        // Opened straight from a link: ask the API who's logged in and whether the bot check is on.
+        if ((token && !me) || !configLoaded) await api('GET', '/me').catch(() => null);
         if (q.has('login')) viewLogin(); else viewRegister();
       }
       else await viewIndex();
