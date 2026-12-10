@@ -25,6 +25,7 @@
     ['soundcloud', 'SoundCloud'],
     ['youtube', 'YouTube'],
     ['instagram', 'Instagram'],
+    ['twitter', 'X (Twitter)'],
     ['tiktok', 'TikTok'],
     ['website', 'Website'],
   ];
@@ -99,11 +100,6 @@
       <section class="mod mod-about" id="ar-about" aria-labelledby="ar-about-title" hidden>
         <h2 class="mh" id="ar-about-title">About <span data-name></span></h2>
         <div class="mod-body ar-bio" id="ar-bio"></div>
-      </section>
-
-      <section class="mod mod-more" aria-labelledby="ar-more-title">
-        <h2 class="mh" id="ar-more-title">Also on Hitclub</h2>
-        <ul class="roster roster-sm" id="ar-more"></ul>
       </section>
     </div>
 
@@ -208,18 +204,6 @@
     links.append(li);
   });
   $('ar-links').hidden = !links.children.length;
-
-  // The rest of the roster
-  const more = $('ar-more');
-  LIST.forEach((other) => {
-    if (other === artist) return;
-    const a = make('a');
-    a.href = at('artists/' + other.slug + '/');
-    a.append(photo(other, '', true), make('span', 'r-name', other.name));
-    const li = make('li');
-    li.append(a);
-    more.append(li);
-  });
 
   // Comment wall (guestbook.js reads these two)
   const wall = $('comments');

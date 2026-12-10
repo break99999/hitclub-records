@@ -33,19 +33,31 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
     slug: 'h4rtbrkr',
     name: 'h4rtbrkr',
-    photo: '',
-    location: '',
-    genre: '',
+    photo: 'h4rtbrkr.webp',
+    location: 'Los Angeles, CA',
+    genre: 'Emo / pop-punk',
     members: '',
     since: '',
-    bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    bio: `h4rtbrkr is a singer-songwriter and producer from Los Angeles who calls himself an "internet rockstar". He makes fast, lo-fi emo and pop-punk with catchy hooks and blunt, confessional lyrics, and he started out at 15, recording in GarageBand on iOS.
+
+His 2021 single "I Hate You" took off on SoundCloud and has since passed 18 million plays on Spotify. He often works with Fried By Fluoride, and his newest album, lovesongs vol.1, came out in November 2026.`,
+    links: {
+      bandcamp: '',
+      spotify: 'https://open.spotify.com/artist/3vGd7nWqei0BrHqdSWLvj5',
+      apple: 'https://music.apple.com/us/artist/h4rtbrkr/1572585841',
+      soundcloud: 'https://soundcloud.com/h4rtbrkr',
+      youtube: '',
+      instagram: 'https://www.instagram.com/h4rtbrkr/',
+      twitter: 'https://x.com/punishedhart',
+      tiktok: '',
+      website: '',
+    },
     releases: ['HCR001'],
   },
   {
@@ -57,7 +69,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -69,7 +81,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -81,7 +93,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -93,7 +105,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -105,7 +117,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -117,7 +129,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -129,7 +141,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -141,7 +153,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -153,7 +165,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -165,7 +177,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -177,7 +189,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
   {
@@ -189,7 +201,7 @@ window.ARTISTS = [
     members: '',
     since: '',
     bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', tiktok: '', website: '' },
+    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
     releases: ['HCR001'],
   },
 ];
