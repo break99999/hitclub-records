@@ -7,12 +7,15 @@ rest of the site. Every route is listed at the top of `src/index.js`.
 - `src/index.js` — routes, browser access (CORS), the daily clean-up
 - `src/accounts.js` — sign-up, log-in, profiles, bans, roles, password resets
 - `src/board.js` — sections, threads, posts, and keeping the counts right
+- `src/images.js` — pictures uploaded into posts
+- `src/email.js` — email addresses on accounts and resetting a forgotten password by email
 - `src/lib.js` — shared helpers (password hashing, text clean-up, spam checks)
 - `migrations/` — the database tables, then the first sections and tags
 
 ## How accounts work
 
-- A username and a password. No email. Usernames are 3–20 letters, numbers, spaces and `_ . ! -`.
+- A username and a password. Usernames are 3–20 letters, numbers, spaces and `_ . ! -`. An
+  email address is optional and only used to reset a forgotten password (see below).
 - Passwords are stored as PBKDF2-SHA256 hashes (`PBKDF2_ITERATIONS` in `wrangler.jsonc`), never as text.
 - Logging in gives the browser a random token that it keeps in localStorage. Only the token's
   SHA-256 is stored, and log-ins last 60 days. Changing your password logs you out everywhere else.
@@ -37,6 +40,9 @@ Removing a picture, replacing it with a link or "Delete all their posts" deletes
 - Log-in: 10 wrong passwords per username and 30 per IP address in 15 minutes, then a wait.
 - Posting: one post every 10 seconds, no posting the same thing twice in an hour, 40 posts and
   6 new threads an hour per person (staff aren't capped), and 600 posts an hour site-wide.
+- Email: 3 emails an hour per account and 10 per IP address, 10 "Forgot your password?" asks
+  an hour per IP address (with the Turnstile check), and 90 emails a day site-wide (Resend's
+  free plan sends 100).
 - IP addresses are only stored scrambled, in the `hits` table, and erased after a day.
 
 ## Running it on your computer
@@ -106,6 +112,35 @@ It's on when both of these are set, and off when either is missing:
 
 To try it locally, put Cloudflare's test keys in `.dev.vars` (see `.dev.vars.example`) and
 restart `npm run dev`.
+
+## Email and password resets
+
+Anyone can put an email address on their account, at sign-up or on the account page (which
+asks for their password). It's only kept once they click the link emailed to it, and only they
+see it. "Forgot your password?" on the log-in page takes a username or an email and sends a
+reset link to the confirmed address; the answer is the same whether or not the account exists
+or has an email, so it can't be used to find out who's registered. A confirm link works for 24
+hours, a reset link once and for an hour, and only the newest of each works. Resetting logs the
+account out everywhere and logs it in on that browser. Links carry a random token after the `#`
+(`/forum/?reset#…`), so it never reaches a server log; only its SHA-256 is stored, in
+`email_links`. Accounts without an email still go through an admin (Reset password on their
+profile).
+
+Emails go out through [Resend](https://resend.com) as `MAIL_FROM` (replies go to
+`MAIL_REPLY_TO`), with links to `SITE_URL`. It's on once the `RESEND_API_KEY` secret is set too;
+until then the forum shows no email boxes and says to email HQ, as before. To set it up:
+
+1. Sign up at resend.com (the free plan is enough), then Domains → Add domain →
+   `hitclubrecords.com`.
+2. Resend lists a few DNS records (named `resend._domainkey` and `send`). Add each one in
+   Squarespace's DNS settings for the domain, exactly as shown, and wait for Resend to say
+   Verified. They don't touch the Proton Mail records. Leave click and open tracking off.
+3. API Keys → Create API key, with Sending access for `hitclubrecords.com` only. Then from this
+   folder (it asks for the key; it never goes in a file):
+   `npx wrangler secret put RESEND_API_KEY`
+
+Locally, email is off unless `.dev.vars` sets `SITE_URL`, `RESEND_API_KEY` and `MAIL_API`: the
+address of a stand-in server that accepts Resend's `POST /emails`, so nothing is really sent.
 
 ## Everyday changes
 

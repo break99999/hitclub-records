@@ -12,7 +12,7 @@
  *   GET    /images/ID                   a picture uploaded into a post
  *
  * Accounts
- *   POST   /register                    { username, password, website, turnstile? } -> { token, me }
+ *   POST   /register                    { username, password, email?, website, turnstile? } -> { token, me }
  *   POST   /login                       { username, password }                      -> { token, me }
  *   POST   /logout                      ends this log-in
  *   GET    /me                          { me } (null if the token is no good)
@@ -21,6 +21,14 @@
  *   POST   /me/logout-all               ends every log-in of this account
  *   POST   /me/avatar                   body: the picture itself (JPEG or WebP, 100 KB, 512 × 512 at most)
  *   DELETE /me/avatar                   removes your picture, uploaded or linked
+ *
+ * Email (only once Resend is set up: config.email)
+ *   POST   /me/email                    { email, password }: emails a link that confirms it
+ *   POST   /me/email/resend             sends that link again
+ *   DELETE /me/email                    takes your email off
+ *   POST   /email/confirm               { token } from the link -> { email, username }
+ *   POST   /password/forgot             { name (username or email), turnstile? } -> { ok } either way
+ *   POST   /password/reset              { token, password } -> { token, me }
  *
  * Posting (logged in, not banned)
  *   POST   /threads                     { section, title, blurb?, tag?, body } -> { thread_id, post_id }
@@ -48,6 +56,7 @@ import { DAY, HttpError, json, corsHeaders, originAllowed, turnstileOn } from '.
 import * as accounts from './accounts.js';
 import * as board from './board.js';
 import * as images from './images.js';
+import * as email from './email.js';
 
 const ROUTES = [
   ['GET', /^\/forum$/, board.index],
@@ -67,6 +76,12 @@ const ROUTES = [
   ['POST', /^\/me\/logout-all$/, accounts.logoutAll],
   ['POST', /^\/me\/avatar$/, accounts.uploadAvatar],
   ['DELETE', /^\/me\/avatar$/, accounts.removeAvatar],
+  ['POST', /^\/me\/email$/, email.setEmail],
+  ['POST', /^\/me\/email\/resend$/, email.resendConfirm],
+  ['DELETE', /^\/me\/email$/, email.removeEmail],
+  ['POST', /^\/email\/confirm$/, email.confirmEmail],
+  ['POST', /^\/password\/forgot$/, email.forgotPassword],
+  ['POST', /^\/password\/reset$/, email.resetWithLink],
   ['POST', /^\/threads$/, board.createThread],
   ['POST', /^\/threads\/(\d{1,12})\/posts$/, board.reply],
   ['PATCH', /^\/threads\/(\d{1,12})$/, board.editThread],
@@ -100,14 +115,15 @@ export default {
     return res;
   },
 
-  // Daily clean-up (see "triggers" in wrangler.jsonc): old rate-limit rows, expired log-ins,
-  // and uploaded pictures no post uses.
+  // Daily clean-up (see "triggers" in wrangler.jsonc): old rate-limit rows, expired log-ins and
+  // email links, and uploaded pictures no post uses.
   async scheduled(event, env, ctx) {
     const now = Date.now();
     ctx.waitUntil(Promise.all([
       env.DB.batch([
         env.DB.prepare('DELETE FROM hits WHERE at < ?1').bind(now - DAY),
         env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
+        env.DB.prepare('DELETE FROM email_links WHERE expires_at < ?1').bind(now),
       ]),
       images.cleanUp(env, now),
     ]));
@@ -142,6 +158,7 @@ async function handle(request, env, ctx) {
       config: {
         read_only: env.READ_ONLY === 'true',
         turnstile: turnstileOn(env) ? env.TURNSTILE_SITE_KEY : null,
+        email: email.mailOn(env),
       },
     }, status);
   }

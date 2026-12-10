@@ -90,12 +90,12 @@ comments and the guestbook together.
 
 ## Forum
 
-https://hitclubrecords.com/forum/ is an old-school forum: accounts (username and password, no
-email), sections grouped by category, threads with coloured tags, replies with BBCode
-formatting and quotes, picture uploads in posts and profiles, and moderator tools (delete,
-sticky, lock, move, ban, clean out spammers). The page is plain files in `forum/`; everything
-it shows comes from the forum API in `forum-api/` (a Cloudflare Worker with its own D1
-database, separate from the guestbook's). The API's address is `data-api` on
+https://hitclubrecords.com/forum/ is an old-school forum: accounts (username and password, with
+an optional email for password resets), sections grouped by category, threads with coloured
+tags, replies with BBCode formatting and quotes, picture uploads in posts and profiles, and
+moderator tools (delete, sticky, lock, move, ban, clean out spammers). The page is plain files
+in `forum/`; everything it shows comes from the forum API in `forum-api/` (a Cloudflare Worker
+with its own D1 database, separate from the guestbook's). The API's address is `data-api` on
 `<main id="forum">` in `forum/index.html`.
 
 Moderating happens on the forum itself: log in with a moderator or admin account and the

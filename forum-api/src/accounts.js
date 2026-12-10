@@ -7,6 +7,7 @@ import {
 } from './lib.js';
 import { recount } from './board.js';
 import { remove as removeImages, dropUnused } from './images.js';
+import { mailOn, checkEmail, sendLink, budget } from './email.js';
 
 const SESSION_DAYS = 60;
 const NAME_MIN = 3;
@@ -101,6 +102,8 @@ export function selfUser(u, now) {
   return {
     ...publicUser(u, now),
     bio: u.bio || '',
+    email: u.email || null,                 // only for resetting a password; nobody else sees it
+    email_pending: u.email_pending || null, // waiting for its confirm link to be clicked
     banned_until: isBanned(u, now) ? u.banned_until : null,
     ban_reason: isBanned(u, now) ? u.ban_reason : null,
   };
@@ -118,14 +121,14 @@ function checkName(value) {
   return name;
 }
 
-function checkNewPassword(value, username) {
+export function checkNewPassword(value, username) {
   if (typeof value !== 'string' || value.length < PASS_MIN) fail(400, `Passwords need at least ${PASS_MIN} characters.`);
   if (value.length > PASS_MAX) fail(400, 'That password is too long.');
   if (username && value.toLowerCase() === username.toLowerCase()) fail(400, 'Your password can’t be your username.');
   return value;
 }
 
-async function newSession(c, userId) {
+export async function newSession(c, userId) {
   const token = randomToken();
   const stmt = c.env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?1, ?2, ?3, ?4)')
     .bind(await sha256hex(token), userId, c.now, c.now + SESSION_DAYS * DAY);
@@ -151,6 +154,8 @@ export async function register(c) {
 
   const username = checkName(data.username);
   const password = checkNewPassword(data.password, username);
+  // Optional: a confirm link goes to it, and once clicked it's there for password resets.
+  const email = mailOn(c.env) && typeof data.email === 'string' && data.email.trim() ? checkEmail(data.email) : null;
   const key = nameKey(username);
   if (await c.env.DB.prepare('SELECT 1 FROM users WHERE username_key = ?1').bind(key).first()) {
     fail(409, 'That username is taken.');
@@ -162,8 +167,8 @@ export async function register(c) {
   let rows;
   try {
     rows = await c.env.DB.batch([
-      c.env.DB.prepare('INSERT INTO users (username, username_key, pass_hash, created_at, last_seen_at) VALUES (?1, ?2, ?3, ?4, ?4)')
-        .bind(username, key, hash, c.now),
+      c.env.DB.prepare('INSERT INTO users (username, username_key, pass_hash, created_at, last_seen_at, email_pending) VALUES (?1, ?2, ?3, ?4, ?4, ?5)')
+        .bind(username, key, hash, c.now, email),
       c.env.DB.prepare('INSERT INTO sessions (token_hash, user_id, created_at, expires_at) VALUES (?1, last_insert_rowid(), ?2, ?3)')
         .bind(tokenHash, c.now, c.now + SESSION_DAYS * DAY),
       c.env.DB.prepare("INSERT INTO hits (kind, key, at) VALUES ('register', ?1, ?2)").bind(ip, c.now),
@@ -173,7 +178,13 @@ export async function register(c) {
     if (/UNIQUE/i.test(String(err && err.message))) fail(409, 'That username is taken.');
     throw err;
   }
-  return { status: 201, body: { token, me: selfUser(rows[3].results[0], c.now) } };
+  const user = rows[3].results[0];
+  // Sent in the background; if it can't go now, the account page has "Send again".
+  if (email) {
+    const b = await budget(c, user.id, ip);
+    if (b.mine && b.here && b.everyone) await sendLink(c, user, 'confirm', email, ip, { wait: false });
+  }
+  return { status: 201, body: { token, me: selfUser(user, c.now) } };
 }
 
 export async function login(c) {
@@ -337,8 +348,9 @@ export async function changePassword(c) {
   const hash = await hashPassword(password, iterations(c.env));
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE users SET pass_hash = ?1 WHERE id = ?2').bind(hash, user.id),
-    // Log out everywhere else.
+    // Log out everywhere else, and a reset link already sent stops working.
     c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?1 AND token_hash != ?2').bind(user.id, user.session_hash),
+    c.env.DB.prepare("DELETE FROM email_links WHERE user_id = ?1 AND kind = 'reset'").bind(user.id),
   ]);
   return { ok: true };
 }
@@ -448,6 +460,7 @@ export async function resetPassword(c) {
   await c.env.DB.batch([
     c.env.DB.prepare('UPDATE users SET pass_hash = ?1 WHERE id = ?2').bind(await hashPassword(password, iterations(c.env)), u.id),
     c.env.DB.prepare('DELETE FROM sessions WHERE user_id = ?1').bind(u.id),
+    c.env.DB.prepare("DELETE FROM email_links WHERE user_id = ?1 AND kind = 'reset'").bind(u.id),
   ]);
   return { password };
 }

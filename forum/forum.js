@@ -890,10 +890,73 @@
 
     show(
       h('div', { class: 'f-head' }, h('div', null, h('h1', null, 'Your account'), h('p', null, 'Logged in as ', nameLink(me), '.'))),
+      config.email && me.email_pending && !me.email
+        ? h('p', { class: 'f-note f-gap-b' }, 'Check your email: there’s a link to confirm ', h('strong', null, me.email_pending), ' (more under Email below).')
+        : null,
       mod('Profile', profileForm),
       mod('Password', pwForm),
+      config.email ? mod('Email', emailBox()) : null,
       mod('Log out', sessions),
     );
+  }
+
+  // Your email, only for password resets. A new one is kept once its confirm link is clicked.
+  function emailBox() {
+    const box = h('div', { class: 'f-pad f-fields f-narrow' });
+    const st = h('p', { class: 'f-status', role: 'status', 'aria-live': 'polite' });
+    const render = () => {
+      const addr = h('input', { type: 'email', autocomplete: 'email', maxlength: '254' });
+      const pw = h('input', { type: 'password', autocomplete: 'current-password' });
+      const send = h('button', { class: 'btn', type: 'submit' }, me.email ? 'Change email' : me.email_pending ? 'Use this one instead' : 'Add email');
+      const remove = h('button', { class: 'btn', type: 'button', hidden: !me.email && !me.email_pending, onclick: async () => {
+        if (me.email && !window.confirm('Take your email off? Then you can’t reset your password by email.')) return;
+        status(st, 'Removing…');
+        try { await api('DELETE', '/me/email'); render(); status(st, 'Email taken off.'); }
+        catch (err) { status(st, err.message, true); }
+      } }, me.email ? 'Take my email off' : 'Cancel');
+      const form = h('form', { class: 'f-fields', novalidate: true },
+        field(me.email ? 'New email' : me.email_pending ? 'Or a different email' : 'Email', addr, 'f-ac-email'),
+        field('Your password', pw, 'f-ac-email-pw'),
+        h('div', { class: 'f-row' }, send, remove));
+      form.addEventListener('submit', async (e) => {
+        e.preventDefault();
+        if (!addr.value.trim()) { status(st, 'Enter your email address.', true); addr.focus(); return; }
+        if (!pw.value) { status(st, 'Enter your password.', true); pw.focus(); return; }
+        send.disabled = true;
+        status(st, 'Sending…');
+        try {
+          await api('POST', '/me/email', { email: addr.value, password: pw.value });
+          render();
+          status(st, 'Sent. Click the link in that email to confirm it.');
+        } catch (err) {
+          status(st, err.message, true);
+          send.disabled = false;
+        }
+      });
+      const again = h('button', { class: 'f-act', type: 'button', onclick: async () => {
+        again.disabled = true;
+        status(st, 'Sending…');
+        try { await api('POST', '/me/email/resend', {}); status(st, 'Sent again.'); }
+        catch (err) { status(st, err.message, true); }
+        again.disabled = false;
+      } }, 'Send again');
+      box.replaceChildren(...[
+        me.email
+          ? h('p', null, 'Your email is ', h('strong', { class: 'f-wrap' }, me.email), '. If you forget your password, a reset link goes there.')
+          : me.email_pending ? null
+            : h('p', null, 'There’s no email on your account. Add one so you can reset your password if you forget it.'),
+        me.email_pending
+          ? h('p', { class: 'f-note' }, me.email ? 'Changing to ' : 'Almost there: click the link sent to ',
+            h('strong', null, me.email_pending), me.email ? ' once you click the link sent there' : '',
+            ' (it works for 24 hours; check spam too). ', again)
+          : null,
+        form,
+        st,
+        h('p', { class: 'small muted' }, 'Nobody else on the forum sees your email. It’s only for password resets.'),
+      ].filter(Boolean));
+    };
+    render();
+    return box;
   }
 
   function viewLogin() {
@@ -909,8 +972,10 @@
       field('Password', pass, 'f-li-pass'),
       h('div', { class: 'f-row' }, btn),
       st,
-      h('p', { class: 'small muted' }, 'No account yet? ', h('a', { href: '?register' }, 'Register'), '. Forgot your password? Email ',
-        h('a', { href: 'mailto:HQ@hitclubrecords.com' }, 'HQ@hitclubrecords.com'), ' and an admin will reset it.'));
+      h('p', { class: 'small muted' }, 'No account yet? ', h('a', { href: '?register' }, 'Register'), '. ',
+        config.email
+          ? ['Forgot your password? ', h('a', { href: '?forgot' }, 'Reset it'), '.']
+          : ['Forgot your password? Email ', h('a', { href: 'mailto:HQ@hitclubrecords.com' }, 'HQ@hitclubrecords.com'), ' and an admin will reset it.']));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
       if (!name.value.trim() || !pass.value) { status(st, 'Enter your username and password.', true); return; }
@@ -938,6 +1003,7 @@
     const name = h('input', { type: 'text', id: 'f-rg-name', autocomplete: 'username', maxlength: '20', required: true });
     const pw1 = h('input', { type: 'password', id: 'f-rg-pw1', autocomplete: 'new-password', minlength: '8', required: true });
     const pw2 = h('input', { type: 'password', id: 'f-rg-pw2', autocomplete: 'new-password', minlength: '8', required: true });
+    const mail = h('input', { type: 'email', autocomplete: 'email', maxlength: '254' });
     const trap = h('input', { type: 'text', id: 'f-rg-site', tabindex: '-1', autocomplete: 'off' });
     const ts = h('div', { class: 'ts-box' });
     const st = h('p', { class: 'f-status', role: 'status', 'aria-live': 'polite' });
@@ -946,12 +1012,16 @@
       field('Username (3–20 letters, numbers, spaces, _ . ! -). It shows on everything you post.', name, 'f-rg-name'),
       field('Password (8 characters or more)', pw1, 'f-rg-pw1'),
       field('Password again', pw2, 'f-rg-pw2'),
+      config.email ? field('Email (optional: only for resetting your password, and nobody else sees it)', mail, 'f-rg-mail') : null,
       h('div', { class: 'gb-trap', 'aria-hidden': 'true' }, h('label', { for: 'f-rg-site' }, 'Website'), trap),
       ts,
       h('div', { class: 'f-row' }, btn),
       st,
-      h('p', { class: 'small muted' }, 'No email needed. If you forget your password, email ',
-        h('a', { href: 'mailto:HQ@hitclubrecords.com' }, 'HQ@hitclubrecords.com'), ' and an admin will reset it. Be decent: spam and abuse get banned.'),
+      config.email
+        ? h('p', { class: 'small muted' }, 'With an email on your account you can reset your password yourself. Without one, email ',
+          h('a', { href: 'mailto:HQ@hitclubrecords.com' }, 'HQ@hitclubrecords.com'), ' and an admin will reset it. Be decent: spam and abuse get banned.')
+        : h('p', { class: 'small muted' }, 'No email needed. If you forget your password, email ',
+          h('a', { href: 'mailto:HQ@hitclubrecords.com' }, 'HQ@hitclubrecords.com'), ' and an admin will reset it. Be decent: spam and abuse get banned.'),
       h('p', { class: 'small muted' }, 'Already registered? ', h('a', { href: '?login' }, 'Log in'), '.'));
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
@@ -961,6 +1031,7 @@
       btn.disabled = true;
       try {
         const payload = { username: name.value, password: pw1.value, website: trap.value };
+        if (config.email && mail.value.trim()) payload.email = mail.value.trim();
         if (config.turnstile) {
           status(st, 'Checking you’re not a bot…');
           payload.turnstile = await turnstileToken(ts);
@@ -969,7 +1040,7 @@
         const out = await api('POST', '/register', payload);
         setToken(out.token);
         setMe(out.me);
-        location.replace('./');
+        location.replace(payload.email ? '?account' : './'); // the account page says to check your email
       } catch (err) {
         status(st, err.message === 'bot-check' ? 'The bot check didn’t load. Try again.' : err.message, true);
         btn.disabled = false;
@@ -977,6 +1048,120 @@
     });
     show(h('section', { class: 'mod f-form' }, h('h2', { class: 'mh' }, 'Register'), form));
     name.focus();
+  }
+
+  /* ---------------- forgotten passwords and email links ---------------- */
+
+  function viewForgot() {
+    if (me) { location.replace('?account'); return; }
+    setTitle('Forgot your password');
+    setCrumbs([{ label: 'Log in', href: '?login' }, { label: 'Forgot your password' }]);
+    const box = h('div', { class: 'f-pad f-fields' });
+    const frame = h('section', { class: 'mod f-form' }, h('h2', { class: 'mh' }, 'Forgot your password'), box);
+    if (!config.email) {
+      box.append(h('p', null, 'Email ', h('a', { href: 'mailto:HQ@hitclubrecords.com' }, 'HQ@hitclubrecords.com'), ' from the address you’d like us to answer, say your username, and an admin will reset it.'));
+      show(frame);
+      return;
+    }
+    const name = h('input', { type: 'text', autocomplete: 'username', maxlength: '254', required: true });
+    const ts = h('div', { class: 'ts-box' });
+    const st = h('p', { class: 'f-status', role: 'status', 'aria-live': 'polite' });
+    const btn = h('button', { class: 'btn btn-red', type: 'submit' }, 'Send reset link');
+    const form = h('form', { class: 'f-fields', novalidate: true },
+      field('Your username or email', name, 'f-fg-name'),
+      ts,
+      h('div', { class: 'f-row' }, btn),
+      st,
+      h('p', { class: 'small muted' }, 'The link goes to the email on your account, if you added one and confirmed it. No email on it? Email ',
+        h('a', { href: 'mailto:HQ@hitclubrecords.com' }, 'HQ@hitclubrecords.com'), ' and an admin will reset it.'));
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (!name.value.trim()) { status(st, 'Enter your username or email.', true); name.focus(); return; }
+      btn.disabled = true;
+      try {
+        const payload = { name: name.value.trim() };
+        if (config.turnstile) {
+          status(st, 'Checking you’re not a bot…');
+          payload.turnstile = await turnstileToken(ts);
+        }
+        status(st, 'Sending…');
+        await api('POST', '/password/forgot', payload);
+        box.replaceChildren(
+          h('p', null, 'If that account has a confirmed email, a reset link is on its way. It works for an hour.'),
+          h('p', { class: 'small muted' }, 'Nothing after a few minutes? Check your spam folder. Still nothing? Email ',
+            h('a', { href: 'mailto:HQ@hitclubrecords.com' }, 'HQ@hitclubrecords.com'), ' and an admin will reset it.'),
+          h('p', null, h('a', { href: '?login' }, '« Back to log in')));
+      } catch (err) {
+        status(st, err.message === 'bot-check' ? 'The bot check didn’t load. Try again.' : err.message, true);
+        btn.disabled = false;
+      }
+    });
+    box.append(form);
+    show(frame);
+    name.focus();
+  }
+
+  const askAgain = () => h('p', null, h('a', { href: '?forgot' }, 'Ask for a new link'), '.');
+
+  function viewReset(linkToken) {
+    setTitle('Choose a new password');
+    setCrumbs([{ label: 'Choose a new password' }]);
+    const box = h('div', { class: 'f-pad f-fields' });
+    show(h('section', { class: 'mod f-form' }, h('h2', { class: 'mh' }, 'Choose a new password'), box));
+    if (!linkToken) {
+      box.append(h('p', null, 'This page needs the link from your reset email: open it from there (each link works once).'), askAgain());
+      return;
+    }
+    const pw1 = h('input', { type: 'password', autocomplete: 'new-password', minlength: '8', required: true });
+    const pw2 = h('input', { type: 'password', autocomplete: 'new-password', minlength: '8', required: true });
+    const st = h('p', { class: 'f-status', role: 'status', 'aria-live': 'polite' });
+    const btn = h('button', { class: 'btn btn-red', type: 'submit' }, 'Save new password');
+    const form = h('form', { class: 'f-fields', novalidate: true },
+      field('New password (8 characters or more)', pw1, 'f-rs-pw1'),
+      field('New password again', pw2, 'f-rs-pw2'),
+      h('div', { class: 'f-row' }, btn),
+      st);
+    form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (pw1.value.length < 8) { status(st, 'Passwords need at least 8 characters.', true); pw1.focus(); return; }
+      if (pw1.value !== pw2.value) { status(st, 'The passwords don’t match.', true); pw2.focus(); return; }
+      btn.disabled = true;
+      status(st, 'Saving…');
+      try {
+        const out = await api('POST', '/password/reset', { token: linkToken, password: pw1.value });
+        setToken(out.token);
+        setMe(out.me);
+        box.replaceChildren(
+          h('p', null, 'Your password is changed and you’re logged in as ', nameLink(out.me), '. Every other device was logged out.'),
+          h('p', null, h('a', { href: './' }, 'Go to the forum »')));
+      } catch (err) {
+        if (err.data && err.data.code === 'link') box.replaceChildren(h('p', null, err.message), askAgain());
+        else { status(st, err.message, true); btn.disabled = false; }
+      }
+    });
+    box.append(form);
+    pw1.focus();
+  }
+
+  async function viewConfirm(linkToken) {
+    setTitle('Confirm your email');
+    setCrumbs([{ label: 'Confirm your email' }]);
+    const box = h('div', { class: 'f-pad' }, h('p', null, 'Confirming…'));
+    show(h('section', { class: 'mod f-form' }, h('h2', { class: 'mh' }, 'Confirm your email'), box));
+    const onward = () => h('p', null, me ? h('a', { href: '?account' }, 'Your account »') : h('a', { href: './' }, 'Go to the forum »'));
+    if (!linkToken) {
+      box.replaceChildren(h('p', null, 'This page needs the link from your email: open it from there.'), onward());
+      return;
+    }
+    try {
+      const out = await api('POST', '/email/confirm', { token: linkToken });
+      box.replaceChildren(
+        h('p', null, 'Done: ', h('strong', null, out.email), ' is confirmed for ', h('strong', null, out.username),
+          '. If you ever forget your password, use “Forgot your password?” on the log-in page.'),
+        onward());
+    } catch (err) {
+      box.replaceChildren(h('p', null, err.message), onward());
+    }
   }
 
   /* ---------------- drafts ---------------- */
@@ -1338,6 +1523,12 @@
 
   async function route() {
     const q = new URLSearchParams(location.search);
+    // A link from an email carries its token after the #: take it, and drop it from the address bar.
+    let linkToken = '';
+    if ((q.has('reset') || q.has('confirm')) && location.hash.length > 1) {
+      linkToken = location.hash.slice(1);
+      history.replaceState(null, '', location.pathname + location.search);
+    }
     const page = (key) => {
       const v = q.get(key);
       return v === 'last' ? 'last' : Math.max(1, parseInt(v, 10) || 1);
@@ -1352,10 +1543,14 @@
       else if (q.has('new')) await viewNewThread(q.get('new'));
       else if (q.has('u')) await viewProfile(q.get('u'));
       else if (q.has('account')) await viewAccount();
-      else if (q.has('login') || q.has('register')) {
-        // Opened straight from a link: ask the API who's logged in and whether the bot check is on.
+      else if (['login', 'register', 'forgot', 'reset', 'confirm'].some((k) => q.has(k))) {
+        // Opened straight from a link: ask the API who's logged in and how the forum is set up.
         if ((token && !me) || !configLoaded) await api('GET', '/me').catch(() => null);
-        if (q.has('login')) viewLogin(); else viewRegister();
+        if (q.has('login')) viewLogin();
+        else if (q.has('register')) viewRegister();
+        else if (q.has('forgot')) viewForgot();
+        else if (q.has('reset')) viewReset(linkToken);
+        else await viewConfirm(linkToken);
       }
       else await viewIndex();
       if (!q.has('t')) window.scrollTo(0, 0);
