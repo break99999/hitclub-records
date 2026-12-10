@@ -2,7 +2,7 @@
  *
  *   [b]bold[/b]  [i]italic[/i]  [u]underline[/u]  [s]strike[/s]
  *   [url]https://…[/url]  [url=https://…]text[/url]  (bare https:// addresses become links too)
- *   [img]https://…[/img]
+ *   [img]https://…[/img]  [attach]ID[/attach] (a picture uploaded to the forum)
  *   [quote]…[/quote]  [quote=Name]…[/quote]  [quote="Name, post: 123"]…[/quote]
  *   [spoiler]…[/spoiler]  [spoiler=title]…[/spoiler]
  *   [code]…[/code]
@@ -14,9 +14,9 @@
 (function () {
   'use strict';
 
-  const KINDS = { b: 'inline', i: 'inline', u: 'inline', s: 'inline', url: 'inline', img: 'literal', code: 'literal', quote: 'block', spoiler: 'block' };
+  const KINDS = { b: 'inline', i: 'inline', u: 'inline', s: 'inline', url: 'inline', img: 'literal', attach: 'literal', code: 'literal', quote: 'block', spoiler: 'block' };
   const BLOCKS = new Set(['quote', 'spoiler', 'code']);
-  const TAG_RE = /\[(\/?)(b|i|u|s|url|img|quote|spoiler|code)(?:=("[^"\]\n]{0,300}"|[^\]\n]{0,300}))?\]/gi;
+  const TAG_RE = /\[(\/?)(b|i|u|s|url|img|attach|quote|spoiler|code)(?:=("[^"\]\n]{0,300}"|[^\]\n]{0,300}))?\]/gi;
   const LINK_RE = /\bhttps?:\/\/[^\s<>"'[\]]+/gi;
   const MAX_DEPTH = 12;
 
@@ -46,7 +46,7 @@
         continue;
       }
 
-      // [code], [img] and a plain [url]: everything up to the closing tag is taken as it is.
+      // [code], [img], [attach] and a plain [url]: everything up to the closing tag is taken as it is.
       if (KINDS[name] === 'literal' || (name === 'url' && argRaw == null)) {
         const end = new RegExp('\\[/' + name + '\\]', 'gi');
         end.lastIndex = pos;
@@ -182,6 +182,23 @@
         parent.append(img);
         return;
       }
+      case 'attach': {
+        // Uploaded pictures live on the forum API (imageBase, set by the page). Click for full size.
+        const id = node.text.trim().toLowerCase();
+        if (!/^[a-f0-9]{16}$/.test(id) || !api.imageBase) { addText(parent, asText(node), inLink); return; }
+        const src = api.imageBase + '/images/' + id;
+        const img = el('img', 'bb-img');
+        img.src = src;
+        img.alt = '';
+        img.loading = 'lazy';
+        if (inLink) { parent.append(img); return; }
+        const a = link(src);
+        a.className = 'bb-attach';
+        a.title = 'Open the full picture';
+        a.append(img);
+        parent.append(a);
+        return;
+      }
       case 'code': {
         const pre = el('pre', 'bb-code');
         const code = el('code');
@@ -252,7 +269,7 @@
   // Short plain-text version, for previews of a post.
   function strip(text) {
     return stripQuotes(text)
-      .replace(/\[img\][\s\S]*?\[\/img\]/gi, '[image]')
+      .replace(/\[(img|attach)\][\s\S]*?\[\/\1\]/gi, '[image]')
       .replace(/\[spoiler(?:=[^\]\n]*)?\][\s\S]*?\[\/spoiler\]/gi, '[spoiler]')
       .replace(new RegExp(TAG_RE.source, 'gi'), '')
       .replace(/\s+/g, ' ')
@@ -263,5 +280,6 @@
     return '[quote="' + name + ', post: ' + postId + '"]\n' + stripQuotes(body) + '\n[/quote]\n';
   }
 
-  window.HitclubBB = { render, strip, quote };
+  const api = { render, strip, quote, imageBase: '' };
+  window.HitclubBB = api;
 })();

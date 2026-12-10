@@ -48,7 +48,8 @@ npm run db:local
 npm run dev
 ```
 
-The API runs on http://localhost:8788. Serve the site folder (`python -m http.server 8095` in
+The API runs on http://localhost:8788 (with a local stand-in for the R2 bucket, and
+http://localhost:8788/__scheduled?cron=23+4+*+*+* runs the daily clean-up). Serve the site folder (`python -m http.server 8095` in
 the folder above) and open http://localhost:8095/forum/: on localhost the page uses the local API.
 
 To make yourself admin locally, register on the page, then:
@@ -61,9 +62,11 @@ npx wrangler d1 execute DB --local --command "UPDATE users SET role = 'admin' WH
 
 ```
 npx wrangler d1 create hitclub-forum
+npx wrangler r2 bucket create hitclub-forum-images
 ```
 
-Put the `database_id` it prints into `wrangler.jsonc`, then:
+(R2 has to be turned on once in the Cloudflare dashboard first.) Put the `database_id` it
+prints into `wrangler.jsonc`, then:
 
 ```
 npm run db:remote
@@ -74,6 +77,22 @@ The API's address (`https://hitclub-forum.<account>.workers.dev`) must match `da
 `../forum/index.html` and `connect-src` in that page's Content-Security-Policy line.
 Then register on the live forum and make yourself admin with the same command as above, but
 with `--remote` in place of `--local`.
+
+## Pictures in posts
+
+The editor's Upload image button (or pasting or dropping a picture into the box) uploads it and
+puts `[attach]ID[/attach]` in the post. The page shrinks still pictures to 1600 pixels on the
+longest side as WebP (JPEG where the browser can't make WebP); GIFs go up as they are, so they
+keep moving. The API checks each one from its own bytes: JPEG, WebP or GIF, 4 MB and
+2048 × 2048 at most, 30 an hour per person (staff aren't limited), 500 MB per person and 9 GB
+for the whole forum (inside R2's free 10 GB).
+
+The files are in the R2 bucket `hitclub-forum-images` as `img/<id>`, served at `/images/<id>`.
+The `images` table says who uploaded each one and `post_images` which posts show it (a quote
+shows the quoted post's pictures too). A picture no post shows is deleted: straight away when
+its post is edited, deleted or goes with its thread, and by the daily clean-up a day after an
+upload that never made it into a post. "Delete all their posts" deletes every picture that
+person uploaded, even ones others quoted.
 
 ## Turnstile bot check on sign-up
 

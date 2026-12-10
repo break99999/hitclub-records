@@ -2,6 +2,7 @@
 
 import { HOUR, fail, readJson, clean, oneLine, int } from './lib.js';
 import { requirePoster, requireUser, isStaff, publicUser } from './accounts.js';
+import { imagesIn, linkImages, imagesOfPosts, dropUnused } from './images.js';
 
 export const THREADS_PER_PAGE = 25;
 export const POSTS_PER_PAGE = 20;
@@ -209,6 +210,7 @@ export async function createThread(c) {
   const blurb = checkBlurb(data.blurb);
   const tag = await tagId(c, data.tag);
   const body = checkBody(data.body);
+  const pics = imagesIn(body);
   await checkRate(c, user, body, true);
 
   const DB = c.env.DB;
@@ -221,6 +223,7 @@ export async function createThread(c) {
     DB.prepare('UPDATE sections SET thread_count = thread_count + 1, post_count = post_count + 1 WHERE id = ?1').bind(sec.id),
     DB.prepare('UPDATE users SET post_count = post_count + 1 WHERE id = ?1').bind(user.id),
     DB.prepare('SELECT thread_id, id FROM posts WHERE id = last_insert_rowid()'),
+    ...(pics.length ? [linkImages(DB, pics)] : []),
   ]);
   const made = rows[5].results[0];
   return { status: 201, body: { thread_id: made.thread_id, post_id: made.id } };
@@ -234,6 +237,7 @@ export async function reply(c) {
   if (t.locked && !isStaff(user)) fail(403, 'This thread is locked.');
   const data = await readJson(c.request);
   const body = checkBody(data.body);
+  const pics = imagesIn(body);
   await checkRate(c, user, body, false);
 
   const DB = c.env.DB;
@@ -244,6 +248,7 @@ export async function reply(c) {
         WHERE id = ?1 RETURNING post_count`).bind(id, c.now, user.id),
     DB.prepare('UPDATE sections SET post_count = post_count + 1 WHERE id = ?1').bind(t.section_id),
     DB.prepare('UPDATE users SET post_count = post_count + 1 WHERE id = ?1').bind(user.id),
+    ...(pics.length ? [linkImages(DB, pics)] : []),
   ]);
   const n = counts.results[0].post_count;
   return { status: 201, body: { thread_id: id, post_id: post.results[0].id, page: Math.ceil(n / POSTS_PER_PAGE) } };
@@ -258,9 +263,16 @@ export async function editPost(c) {
   if (p.locked && !isStaff(user)) fail(403, 'This thread is locked.');
   const data = await readJson(c.request);
   const body = checkBody(data.body);
-  const row = await c.env.DB.prepare('UPDATE posts SET body = ?1, edited_at = ?2 WHERE id = ?3 RETURNING id, body, edited_at')
-    .bind(body, c.now, p.id).first();
-  return { post: row };
+  const pics = imagesIn(body);
+  const DB = c.env.DB;
+  const before = await imagesOfPosts(DB, [p.id]);
+  const [res] = await DB.batch([
+    DB.prepare('UPDATE posts SET body = ?1, edited_at = ?2 WHERE id = ?3 RETURNING id, body, edited_at').bind(body, c.now, p.id),
+    DB.prepare('DELETE FROM post_images WHERE post_id = ?1').bind(p.id),
+    ...(pics.length ? [linkImages(DB, pics, p.id)] : []),
+  ]);
+  await dropUnused(c.env, before.filter((id) => !pics.includes(id)));
+  return { post: res.results[0] };
 }
 
 export async function deletePost(c) {
@@ -272,10 +284,13 @@ export async function deletePost(c) {
   if (!p) fail(404, 'That post was already deleted.');
   if (p.user_id !== user.id && !isStaff(user)) fail(403, 'You can only delete your own posts.');
   if (p.id === p.first_id) fail(400, 'That’s the first post: delete the thread instead.');
+  const pics = await imagesOfPosts(DB, [p.id]);
   await DB.batch([
+    DB.prepare('DELETE FROM post_images WHERE post_id = ?1').bind(p.id),
     DB.prepare('DELETE FROM posts WHERE id = ?1').bind(p.id),
     ...recount(DB, { threads: [p.thread_id], sections: [p.section_id], users: [p.user_id] }),
   ]);
+  await dropUnused(c.env, pics);
   return { ok: true };
 }
 
@@ -324,11 +339,15 @@ export async function deleteThread(c) {
     if (t.post_count > 1) fail(403, 'People have replied, so only a moderator can delete it now.');
   }
   const people = await DB.prepare('SELECT DISTINCT user_id FROM posts WHERE thread_id = ?1').bind(t.id).all();
+  const pics = (await DB.prepare(`SELECT DISTINCT image_id FROM post_images
+      WHERE post_id IN (SELECT id FROM posts WHERE thread_id = ?1)`).bind(t.id).all()).results.map((r) => r.image_id);
   await DB.batch([
+    DB.prepare('DELETE FROM post_images WHERE post_id IN (SELECT id FROM posts WHERE thread_id = ?1)').bind(t.id),
     DB.prepare('DELETE FROM posts WHERE thread_id = ?1').bind(t.id),
     DB.prepare('DELETE FROM threads WHERE id = ?1').bind(t.id),
     ...recount(DB, { sections: [t.section_id], users: people.results.map((r) => r.user_id) }),
   ]);
+  await dropUnused(c.env, pics);
   return { ok: true, section: await DB.prepare('SELECT slug FROM sections WHERE id = ?1').bind(t.section_id).first('slug') };
 }
 

@@ -6,6 +6,7 @@ import {
   ipHash, turnstileOn, passesTurnstile,
 } from './lib.js';
 import { recount } from './board.js';
+import { remove as removeImages, dropUnused } from './images.js';
 
 const SESSION_DAYS = 60;
 const NAME_MIN = 3;
@@ -276,7 +277,7 @@ export async function uploadAvatar(c) {
   const user = requirePoster(c);
   const bytes = await readBytes(c.request, AVATAR_MAX_BYTES);
   const info = imageInfo(bytes);
-  if (!info) fail(415, 'That picture couldn’t be used. Try a JPEG or PNG.');
+  if (!info || info.type === 'image/gif') fail(415, 'That picture couldn’t be used. Try a JPEG or PNG.');
   if (info.animated) fail(415, 'Moving pictures can’t be profile pictures.');
   if (!info.width || !info.height || info.width > AVATAR_MAX_SIDE || info.height > AVATAR_MAX_SIDE) {
     fail(400, `Pictures can be ${AVATAR_MAX_SIDE} × ${AVATAR_MAX_SIDE} pixels at most.`);
@@ -451,23 +452,29 @@ export async function resetPassword(c) {
   return { password };
 }
 
-// Spam clean-up: deletes every thread someone started, every post they wrote and their picture.
+// Spam clean-up: deletes every thread someone started, every post they wrote, their profile picture
+// and every picture they uploaded.
 export async function purge(c) {
   const actor = requireStaff(c);
   const u = await target(c);
   mayModerate(actor, u);
   const DB = c.env.DB;
-  const [own, others, people] = await DB.batch([
+  // Every post that goes: their own, and every reply in threads they started.
+  const doomed = 'SELECT id FROM posts WHERE user_id = ?1 OR thread_id IN (SELECT id FROM threads WHERE user_id = ?1)';
+  const [own, others, people, shown, uploaded] = await DB.batch([
     DB.prepare('SELECT id, section_id FROM threads WHERE user_id = ?1').bind(u.id),
     DB.prepare(`SELECT DISTINCT p.thread_id, t.section_id FROM posts p JOIN threads t ON t.id = p.thread_id
         WHERE p.user_id = ?1 AND t.user_id != ?1`).bind(u.id),
     DB.prepare(`SELECT DISTINCT p.user_id FROM posts p JOIN threads t ON t.id = p.thread_id WHERE t.user_id = ?1`).bind(u.id),
+    DB.prepare(`SELECT DISTINCT image_id FROM post_images WHERE post_id IN (${doomed})`).bind(u.id),
+    DB.prepare('SELECT id FROM images WHERE user_id = ?1').bind(u.id),
   ]);
   const ownIds = own.results.map((r) => r.id);
   const sections = [...new Set([...own.results, ...others.results].map((r) => r.section_id))];
   const users = [...new Set([u.id, ...people.results.map((r) => r.user_id)])];
   const ids = JSON.stringify(ownIds);
-  const [, , gone] = await DB.batch([
+  const [, , , gone] = await DB.batch([
+    DB.prepare(`DELETE FROM post_images WHERE post_id IN (${doomed})`).bind(u.id),
     DB.prepare('DELETE FROM posts WHERE thread_id IN (SELECT value FROM json_each(?1))').bind(ids),
     DB.prepare('DELETE FROM threads WHERE user_id = ?1').bind(u.id),
     DB.prepare('DELETE FROM posts WHERE user_id = ?1').bind(u.id),
@@ -475,5 +482,9 @@ export async function purge(c) {
     DB.prepare('DELETE FROM avatars WHERE user_id = ?1').bind(u.id),
     DB.prepare('UPDATE users SET avatar_url = NULL WHERE id = ?1').bind(u.id),
   ]);
-  return { ok: true, threads_deleted: ownIds.length, replies_deleted: gone.meta.changes };
+  // Every picture they uploaded goes, even where someone quoted it; others' pictures only if nothing shows them now.
+  const theirs = uploaded.results.map((r) => r.id);
+  const pictures = await removeImages(c.env, theirs);
+  await dropUnused(c.env, shown.results.map((r) => r.image_id).filter((id) => !theirs.includes(id)));
+  return { ok: true, threads_deleted: ownIds.length, replies_deleted: gone.meta.changes, pictures_deleted: pictures };
 }

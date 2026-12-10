@@ -9,6 +9,7 @@
  *   GET    /posts/ID/where              { thread_id, page } for a link to one post
  *   GET    /users/NAME                  a profile and its latest posts
  *   GET    /avatars/ID/VERSION          an uploaded profile picture
+ *   GET    /images/ID                   a picture uploaded into a post
  *
  * Accounts
  *   POST   /register                    { username, password, website, turnstile? } -> { token, me }
@@ -28,11 +29,13 @@
  *   DELETE /threads/ID                  staff, or its starter while it has no replies
  *   PATCH  /posts/ID                    { body }: your own posts, or staff
  *   DELETE /posts/ID                    your own replies, or staff
+ *   POST   /images                      body: the picture itself (JPEG, WebP or GIF, 4 MB and 2048 × 2048 at most)
+ *                                       -> { image: { id, … } }; a post shows it as [attach]ID[/attach]
  *
  * Staff
  *   POST   /users/ID/ban                { days? (none: for good), reason? }
  *   POST   /users/ID/unban
- *   POST   /users/ID/purge              deletes all their threads, posts and picture (spam clean-up)
+ *   POST   /users/ID/purge              deletes all their threads, posts and pictures (spam clean-up)
  *   DELETE /users/ID/avatar             removes their picture
  *   PATCH  /users/ID                    admins: { role?, artist? }
  *   POST   /users/ID/password           admins: sets a temporary password -> { password }
@@ -44,6 +47,7 @@
 import { DAY, HttpError, json, corsHeaders, originAllowed, turnstileOn } from './lib.js';
 import * as accounts from './accounts.js';
 import * as board from './board.js';
+import * as images from './images.js';
 
 const ROUTES = [
   ['GET', /^\/forum$/, board.index],
@@ -52,6 +56,8 @@ const ROUTES = [
   ['GET', /^\/posts\/(\d{1,12})\/where$/, board.wherePost],
   ['GET', /^\/users\/([^/]{1,120})$/, accounts.profile],
   ['GET', /^\/avatars\/(\d{1,12})\/([a-z0-9]{1,16})$/, accounts.serveAvatar],
+  ['GET', /^\/images\/([a-f0-9]{16})$/, images.serve],
+  ['POST', /^\/images$/, images.upload],
   ['POST', /^\/register$/, accounts.register],
   ['POST', /^\/login$/, accounts.login],
   ['POST', /^\/logout$/, accounts.logout],
@@ -94,12 +100,16 @@ export default {
     return res;
   },
 
-  // Daily clean-up (see "triggers" in wrangler.jsonc): old rate-limit rows and expired log-ins.
+  // Daily clean-up (see "triggers" in wrangler.jsonc): old rate-limit rows, expired log-ins,
+  // and uploaded pictures no post uses.
   async scheduled(event, env, ctx) {
     const now = Date.now();
-    ctx.waitUntil(env.DB.batch([
-      env.DB.prepare('DELETE FROM hits WHERE at < ?1').bind(now - DAY),
-      env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
+    ctx.waitUntil(Promise.all([
+      env.DB.batch([
+        env.DB.prepare('DELETE FROM hits WHERE at < ?1').bind(now - DAY),
+        env.DB.prepare('DELETE FROM sessions WHERE expires_at < ?1').bind(now),
+      ]),
+      images.cleanUp(env, now),
     ]));
   },
 };

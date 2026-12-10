@@ -5,7 +5,7 @@
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
   "observability": { "enabled": true },
-  // Once a day: erase old rate-limit rows and expired log-ins.
+  // Once a day: erase old rate-limit rows, expired log-ins and uploaded pictures no post uses.
   "triggers": { "crons": ["23 4 * * *"] },
 
   "d1_databases": [
@@ -16,6 +16,11 @@
       "database_id": "0c5b472a-4392-48bd-b35b-74059b3c16ea",
       "migrations_dir": "migrations"
     }
+  ],
+  // Pictures uploaded into posts (files img/<id>). Made once with
+  // `npx wrangler r2 bucket create hitclub-forum-images` (see README.md).
+  "r2_buckets": [
+    { "binding": "IMAGES", "bucket_name": "hitclub-forum-images" }
   ],
 
   "vars": {

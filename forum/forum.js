@@ -22,6 +22,7 @@
 
   const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
   const API = (LOCAL ? 'http://localhost:8788' : root.dataset.api || '').replace(/\/+$/, '');
+  BB.imageBase = API; // where [attach] pictures are
   const TOKEN_KEY = 'hitclub-forum-token';
   const SITE = 'Hitclub Forum';
   const BODY_MAX = 10000;
@@ -515,7 +516,7 @@
         if (!window.confirm('Delete the whole thread “' + t.title + '” and every post in it? This can’t be undone.')) return;
         try {
           const out = await api('DELETE', '/threads/' + t.id);
-          location.href = '?s=' + (out.section || t.section_slug);
+          location.replace('?s=' + (out.section || t.section_slug));
         } catch (err) { window.alert(err.message); }
       } }, 'Delete thread'));
     }
@@ -653,7 +654,7 @@
       onSubmit: async (text) => {
         if (title.value.trim().length < 3) { title.focus(); throw new Error('Give the thread a title.'); }
         const out = await api('POST', '/threads', { section: sec.slug, title: title.value, blurb: blurb.value, tag: tag.value || null, body: text });
-        location.href = '?t=' + out.thread_id;
+        location.replace('?t=' + out.thread_id);
       },
     });
     show(h('div', { class: 'f-head' }, h('div', null, h('h1', null, 'Post thread'), h('p', null, 'in ', h('a', { href: '?s=' + sec.slug }, sec.name)))),
@@ -803,7 +804,7 @@
       upBtn.disabled = true;
       status(stPic, 'Uploading…');
       try {
-        await api('POST', '/me/avatar', await shrinkPicture(f));
+        await api('POST', '/me/avatar', await shrinkPicture(f, { side: PIC_SIDE, crop: true, maxBytes: PIC_MAX_BYTES }));
         showPic();
         status(stPic, 'Picture saved.');
       } catch (err) { status(stPic, err.message, true); }
@@ -905,7 +906,7 @@
         const out = await api('POST', '/login', { username: name.value, password: pass.value });
         setToken(out.token);
         setMe(out.me);
-        location.href = nextParam();
+        location.replace(nextParam());
       } catch (err) {
         status(st, err.message, true);
         btn.disabled = false;
@@ -954,7 +955,7 @@
         const out = await api('POST', '/register', payload);
         setToken(out.token);
         setMe(out.me);
-        location.href = './';
+        location.replace('./');
       } catch (err) {
         status(st, err.message === 'bot-check' ? 'The bot check didn’t load. Try again.' : err.message, true);
         btn.disabled = false;
@@ -974,6 +975,57 @@
     const chars = h('span', { class: 'f-chars', 'aria-hidden': 'true' });
     const send = h('button', { class: 'btn btn-red', type: 'submit' }, submitLabel);
     let previewing = false;
+    let uploading = 0;
+
+    // Pictures: from the Upload button, pasted, or dropped on the box. Each goes up, then
+    // [attach]ID[/attach] goes in where the cursor is.
+    const picker = h('input', { type: 'file', accept: 'image/*', multiple: true, hidden: true });
+    picker.addEventListener('change', () => {
+      const files = [...picker.files];
+      picker.value = '';
+      if (files.length) addPictures(files);
+    });
+    function insert(text) {
+      const s = ta.selectionStart;
+      const before = ta.value.slice(0, s);
+      ta.setRangeText((before && !before.endsWith('\n') ? '\n' : '') + text, s, ta.selectionEnd, 'end');
+      ta.dispatchEvent(new Event('input'));
+      if (previewing) preview.replaceChildren(BB.render(ta.value));
+    }
+    async function addPictures(files) {
+      const list = files.filter((f) => !f.type || f.type.startsWith('image/'));
+      if (!list.length) { status(st, 'That isn’t a picture.', true); return; }
+      uploading++;
+      send.disabled = true;
+      try {
+        for (let i = 0; i < list.length; i++) {
+          status(st, list.length > 1 ? `Uploading picture ${i + 1} of ${list.length}…` : 'Uploading picture…');
+          const out = await api('POST', '/images', await postPicture(list[i]));
+          insert('[attach]' + out.image.id + '[/attach]\n');
+        }
+        status(st, list.length > 1 ? 'Pictures added.' : 'Picture added.');
+      } catch (err) {
+        status(st, err.message, true);
+      } finally {
+        uploading--;
+        send.disabled = uploading > 0;
+      }
+    }
+    ta.addEventListener('paste', (e) => {
+      const files = [...((e.clipboardData && e.clipboardData.files) || [])].filter((f) => f.type.startsWith('image/'));
+      if (!files.length) return;
+      e.preventDefault();
+      addPictures(files);
+    });
+    ta.addEventListener('dragover', (e) => {
+      if (e.dataTransfer && [...e.dataTransfer.types].includes('Files')) e.preventDefault();
+    });
+    ta.addEventListener('drop', (e) => {
+      const files = [...((e.dataTransfer && e.dataTransfer.files) || [])];
+      if (!files.length) return;
+      e.preventDefault();
+      addPictures(files);
+    });
 
     function wrap(open, close, fallback) {
       const s = ta.selectionStart;
@@ -1004,7 +1056,8 @@
         const url = window.prompt('Link address (https://…)', 'https://');
         if (url && url !== 'https://') wrap('[url=' + url.trim() + ']', '[/url]', url.trim());
       }),
-      tb('Image', 'Image', () => {
+      tb('Upload image', 'Upload a picture (you can also paste or drop one into the box)', () => picker.click()),
+      tb('Image link', 'Picture from a link', () => {
         const url = window.prompt('Image address (https://…)', 'https://');
         if (url && url !== 'https://') wrap('[img]' + url.trim(), '[/img]');
       }),
@@ -1027,7 +1080,7 @@
 
     const form = h('form', { class: 'f-editor', novalidate: true },
       before || null,
-      toolbar, ta, preview,
+      toolbar, picker, ta, preview,
       h('div', { class: 'f-editor-send' },
         h('div', { class: 'f-row' }, send, onCancel ? h('button', { class: 'btn', type: 'button', onclick: onCancel }, 'Cancel') : null),
         chars),
@@ -1035,6 +1088,7 @@
     );
     form.addEventListener('submit', async (e) => {
       e.preventDefault();
+      if (uploading) { status(st, 'Wait for the pictures to finish uploading.', true); return; }
       if (!ta.value.trim()) { status(st, 'Write something first.', true); if (previewing) pv.click(); ta.focus(); return; }
       send.disabled = true;
       status(st, 'Posting…');
@@ -1043,7 +1097,6 @@
         status(st, '');
       } catch (err) {
         status(st, err.message, true);
-      } finally {
         send.disabled = false;
       }
     });
@@ -1064,30 +1117,49 @@
   /* ---------------- profile pictures ---------------- */
 
   const PIC_SIDE = 256;
-  const PIC_MAX_BYTES = 100000; // the API's AVATAR_MAX_BYTES
+  const PIC_MAX_BYTES = 100000;             // the API's AVATAR_MAX_BYTES
+  const POST_PIC_SIDE = 1600;               // pictures in posts: longest side
+  const POST_PIC_MAX_BYTES = 1500000;
+  const GIF_MAX_BYTES = 4 * 1024 * 1024;    // the API's IMAGE_MAX_BYTES
 
-  // Any picture the browser can open, cropped to the middle square and shrunk, as WebP
-  // (or JPEG where the browser can't make WebP). Redrawing it also drops hidden data
-  // such as where a photo was taken.
-  async function shrinkPicture(f) {
+  // Any picture the browser can open, shrunk (and for profile pictures cropped to the middle
+  // square), as WebP, or JPEG where the browser can't make WebP. Redrawing it also drops
+  // hidden data such as where a photo was taken.
+  async function shrinkPicture(f, { side, crop, maxBytes }) {
     if (f.type && !f.type.startsWith('image/')) throw new Error('That file isn’t a picture.');
     if (f.size > 25 * 1024 * 1024) throw new Error('That picture is too big (25 MB at most).');
     let bmp;
     try { bmp = await createImageBitmap(f); } catch (e) { throw new Error('That picture couldn’t be opened. Try a JPEG or PNG.'); }
-    const crop = Math.min(bmp.width, bmp.height);
-    const side = Math.min(PIC_SIDE, crop);
-    const canvas = h('canvas', { width: side, height: side });
+    let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
+    if (crop) {
+      sw = sh = Math.min(bmp.width, bmp.height);
+      sx = (bmp.width - sw) / 2;
+      sy = (bmp.height - sh) / 2;
+    }
+    const scale = Math.min(1, side / Math.max(sw, sh));
+    const w = Math.max(1, Math.round(sw * scale));
+    const ht = Math.max(1, Math.round(sh * scale));
+    const canvas = h('canvas', { width: w, height: ht });
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
-    ctx.drawImage(bmp, (bmp.width - crop) / 2, (bmp.height - crop) / 2, crop, crop, 0, 0, side, side);
+    ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, ht);
     if (bmp.close) bmp.close();
     const encode = (type, q) => new Promise((resolve) => canvas.toBlob(resolve, type, q));
     for (const q of [0.88, 0.75, 0.6, 0.45]) {
       let blob = await encode('image/webp', q);
       if (!blob || blob.type !== 'image/webp') blob = await encode('image/jpeg', q);
-      if (blob && blob.size <= PIC_MAX_BYTES) return blob;
+      if (blob && blob.size <= maxBytes) return blob;
     }
     throw new Error('That picture couldn’t be made small enough.');
+  }
+
+  // A picture for a post: GIFs go up as they are, so they keep moving; everything else is shrunk.
+  async function postPicture(f) {
+    if (f.type === 'image/gif') {
+      if (f.size > GIF_MAX_BYTES) throw new Error('GIFs can be 4 MB at most.');
+      return f;
+    }
+    return shrinkPicture(f, { side: POST_PIC_SIDE, crop: false, maxBytes: POST_PIC_MAX_BYTES });
   }
 
   /* ---------------- bot check (only if Turnstile is on in the API) ---------------- */
@@ -1154,9 +1226,10 @@
     if (location.search !== want && want.startsWith('?')) history.replaceState(null, '', want + location.hash);
   }
 
-  // Show another view without reloading the page (after posting, editing, moderating).
+  // Show the result of posting, editing or moderating without reloading the page. It replaces
+  // the history entry, so Back goes to where you were before, not to the same page again.
   function go(href) {
-    history.pushState(null, '', href);
+    history.replaceState(null, '', href);
     route();
   }
 
@@ -1205,5 +1278,6 @@
 
   renderUserBox();
   window.addEventListener('popstate', route);
+  window.addEventListener('pageshow', (e) => { if (e.persisted) location.reload(); });
   route();
 })();

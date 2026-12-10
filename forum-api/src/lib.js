@@ -226,7 +226,8 @@ export async function readBytes(request, max) {
 }
 
 // What a picture really is, read from its own bytes (never from what the browser says):
-// { type, width, height, animated }, or null for anything but JPEG and WebP.
+// { type, width, height, animated }, or null for anything but JPEG, WebP and GIF.
+// (animated is null for GIFs: they're taken as they are, moving or not.)
 export function imageInfo(b) {
   const n = b.length;
   const be16 = (i) => (b[i] << 8) | b[i + 1];
@@ -249,6 +250,10 @@ export function imageInfo(b) {
       i += 2 + be16(i + 2);
     }
     return null;
+  }
+
+  if (n > 10 && (ascii(0, 6) === 'GIF87a' || ascii(0, 6) === 'GIF89a')) {
+    return { type: 'image/gif', width: le16(6), height: le16(8), animated: null };
   }
 
   if (n > 30 && ascii(0, 4) === 'RIFF' && ascii(8, 4) === 'WEBP') {
