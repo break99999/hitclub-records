@@ -61,6 +61,31 @@ button { font: inherit; color: inherit; }
 }
 .skip:focus { top: 8px; }
 
+/* ---------- under construction banner (above the top bar on every page) ---------- */
+.construction {
+  position: relative;
+  padding: 10px 16px;
+  background: var(--black);
+  text-align: center;
+  font-size: 11px;
+  font-weight: bold;
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  color: var(--head);
+}
+/* hazard stripes along the top and bottom edges */
+.construction::before,
+.construction::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 4px;
+  background: repeating-linear-gradient(-45deg, var(--head) 0 6px, var(--black) 6px 12px);
+}
+.construction::before { top: 0; }
+.construction::after { bottom: 0; }
+
 /* ---------- top bar ---------- */
 .topbar { background: var(--black); border-bottom: 1px solid #222; }
 .topbar-in {
