@@ -183,13 +183,25 @@ His 2021 single "I Hate You" took off on SoundCloud and has since passed 18 mill
   {
     slug: 'epic-fail',
     name: 'epic fail',
-    photo: '',
-    location: '',
-    genre: '',
+    photo: 'epic-fail.webp',
+    location: 'The Midwest',
+    genre: 'Scenecore / post-punk / pop-punk',
     members: '',
     since: '',
-    bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
+    bio: `epic fail is a midwestern producer and songwriter who knows nearly every single thing about the world. he makes gay music for incels and also other people too but not because he wants to or anything...
+
+epic fail makes edm but does not know how to dance.`,
+    links: {
+      bandcamp: '',
+      spotify: 'https://open.spotify.com/artist/1aXUVhUL5Qst4JtEwtR5Cw',
+      apple: 'https://music.apple.com/us/artist/epic-fail/1785811713',
+      soundcloud: 'https://soundcloud.com/failtrolled',
+      youtube: '',
+      instagram: 'https://www.instagram.com/kingfreakingfailure/',
+      twitter: 'https://x.com/beanspeaker',
+      tiktok: '',
+      website: '',
+    },
     releases: ['HCR001'],
   },
   {
