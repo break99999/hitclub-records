@@ -169,13 +169,27 @@ His 2021 single "I Hate You" took off on SoundCloud and has since passed 18 mill
   {
     slug: 'mil3karton',
     name: 'mil3karton',
-    photo: '',
-    location: '',
-    genre: '',
+    photo: 'mil3karton.webp',
+    location: 'Winnipeg, MB',
+    genre: 'Alternative rock / emo / incelcore',
     members: '',
     since: '',
-    bio: ``,
-    links: { bandcamp: '', spotify: '', apple: '', soundcloud: '', youtube: '', instagram: '', twitter: '', tiktok: '', website: '' },
+    bio: `mil3karton makes rock (incelcore) songs to the best of his very low ability about his boring, boring life
+
+Right about everything culturally societally, theologically
+
+Big fan of 2000's emo bands that suck or are completely different now`,
+    links: {
+      bandcamp: '',
+      spotify: '',
+      apple: '',
+      soundcloud: 'https://soundcloud.com/mil3karton',
+      youtube: 'https://www.youtube.com/@mil3karton',
+      instagram: 'https://www.instagram.com/mil3karton/',
+      twitter: 'https://x.com/nonwhitearyan',
+      tiktok: '',
+      website: '',
+    },
     releases: ['HCR001'],
   },
   {
