@@ -1200,12 +1200,13 @@
     } catch (e) { /* storage blocked: no drafts */ }
   }
 
-  // Writing boxes on the page. Leaving the page while one holds something unsent asks first.
+  // Writing boxes on the page. Leaving the page asks first only while one holds something
+  // unsent that was written or changed on this visit.
   const openEditors = new Set();
   window.addEventListener('beforeunload', (e) => {
     for (const ed of openEditors) {
       if (!ed.form.isConnected) { openEditors.delete(ed); continue; }
-      if (ed.unsent()) { e.preventDefault(); e.returnValue = ''; return; }
+      if (ed.unsent() && ed.changedHere()) { e.preventDefault(); e.returnValue = ''; return; }
     }
   });
 
@@ -1230,6 +1231,12 @@
       ta.value = saved.text;
       for (const [k, el] of fieldList) if (saved.fields && typeof saved.fields[k] === 'string') el.value = saved.fields[k];
     }
+    // What the box held when the page opened, a draft that came back included. Leaving only asks
+    // if something changed since then: a draft that came back is still kept, so just opening a
+    // page and leaving again never asks.
+    const openText = ta.value;
+    const openFields = fieldList.map(([, el]) => el.value);
+    const changedHere = () => ta.value.trim() !== openText.trim() || fieldList.some(([, el], i) => el.value !== openFields[i]);
     for (const [, el] of fieldList) el.addEventListener(el.tagName === 'SELECT' ? 'change' : 'input', saveDraft);
     const preview = h('div', { class: 'f-body f-preview', hidden: true, 'aria-live': 'polite' });
     const st = h('p', { class: 'f-status', role: 'status', 'aria-live': 'polite' });
@@ -1378,7 +1385,7 @@
       } }, 'Throw it away'));
     }
 
-    const editor = { form, textarea: ta, unsent };
+    const editor = { form, textarea: ta, unsent, changedHere };
     openEditors.add(editor);
     return editor;
   }
