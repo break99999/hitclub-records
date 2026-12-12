@@ -67,6 +67,29 @@
     if (artist && ball && !blank(artist.photo)) ball.replaceWith(photo(artist, '', true));
   });
 
+  /* ---------------- artists page: every artist ---------------- */
+
+  const all = document.getElementById('all-artists');
+  if (all) {
+    LIST.forEach((artist) => {
+      const a = make('a');
+      a.href = at('artists/' + artist.slug + '/');
+      a.append(photo(artist, '', true));
+      const text = make('span', 'aa-text');
+      text.append(make('span', 'r-name', artist.name));
+      const facts = [artist.genre, artist.location].filter((v) => !blank(v)).map((v) => String(v).trim());
+      if (facts.length) text.append(make('span', 'aa-facts muted small', facts.join(' · ')));
+      a.append(text);
+      const li = make('li');
+      li.dataset.artist = artist.slug;
+      li.append(a);
+      all.append(li);
+    });
+    const count = document.getElementById('all-count');
+    if (count) count.textContent = ' (' + LIST.length + ')';
+    return;
+  }
+
   /* ---------------- artist page ---------------- */
 
   const main = document.querySelector('main[data-artist]');

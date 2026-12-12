@@ -56,6 +56,10 @@ in the album site's README.
 
 ## Artist pages
 
+The Artists button in the top bar opens `artists/` (`artists/index.html`), a list of every
+artist with their photo, genre and location. `artist.js` builds it from `artists.js`, in the
+same order, so a new artist shows up there as soon as they're added.
+
 Every name on the roster links to that artist's page, e.g.
 https://hitclubrecords.com/artists/healer/. Everything on the pages comes from
 `artists/artists.js`, one entry per artist: photo, location, genre, members, when they
