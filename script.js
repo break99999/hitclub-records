@@ -147,6 +147,130 @@ const pad2 = (n) => String(n).padStart(2, '0');
   }
 })();
 
+/* ---------------- merch box ---------------- */
+// The items the merch page shows (named, not drafts), each linking to its card there.
+// If items.json doesn't load, the box still has the "Shop merch" button.
+(function merch() {
+  const list = $('mm-list');
+  if (!list) return;
+  const blank = (v) => v == null || !String(v).trim();
+  const cents = (dollars) => Math.round(Number(dollars) * 100) || 0;
+  const money = (c) => '$' + (c % 100 ? (c / 100).toFixed(2) : String(c / 100));
+
+  fetch('merch/items.json', { cache: 'no-cache' })
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then((data) => {
+      const items = (Array.isArray(data.items) ? data.items : [])
+        .filter((it) => it && !blank(it.name) && !it.draft);
+      for (const it of items) {
+        const a = document.createElement('a');
+        a.className = 'mm-item';
+        a.href = 'merch/' + (blank(it.id) ? '' : '#' + encodeURIComponent(String(it.id).trim()));
+
+        const file = Array.isArray(it.photos) ? it.photos.find((p) => !blank(p)) : '';
+        let pic;
+        if (file) {
+          pic = document.createElement('img');
+          pic.src = 'assets/merch/' + String(file).trim();
+          pic.width = 72;
+          pic.height = 72;
+          pic.alt = '';
+          pic.loading = 'lazy';
+        } else {
+          pic = document.createElement('span');
+          pic.setAttribute('aria-hidden', 'true');
+        }
+        pic.className = 'mm-photo';
+
+        const text = document.createElement('span');
+        text.className = 'mm-text';
+        const name = document.createElement('span');
+        name.className = 'mm-name';
+        name.textContent = String(it.name).trim();
+        text.append(name);
+        if (!blank(it.kind)) {
+          const kind = document.createElement('span');
+          kind.className = 'mm-kind';
+          kind.textContent = String(it.kind).trim();
+          text.append(kind);
+        }
+        const price = document.createElement('span');
+        price.className = 'mm-price';
+        // The same wording as the merch page's buttons.
+        price.textContent = it.soldOut ? 'Sold out' : cents(it.price) > 0 ? money(cents(it.price)) : 'Coming soon';
+        text.append(price);
+
+        a.append(pic, text);
+        const li = document.createElement('li');
+        li.append(a);
+        list.append(li);
+      }
+      list.hidden = items.length === 0;
+    })
+    .catch(() => { /* leave the list hidden */ });
+})();
+
+/* ---------------- forum box ---------------- */
+// The newest thread in each forum section (newest first), and the totals.
+// If the forum API doesn't answer, the box still has its links.
+(function forum() {
+  const box = $('forum');
+  const list = $('fr-list');
+  const stats = $('fr-stats');
+  if (!box || !list || !stats) return;
+  const SHOWN_THREADS = 4;
+  // On this computer, the forum API running locally (see the forum page).
+  const LOCAL = /^(localhost|127\.0\.0\.1|\[::1\])$/.test(location.hostname);
+  const API = (LOCAL ? 'http://localhost:8788' : box.dataset.api || '').replace(/\/+$/, '');
+  if (!API) return;
+
+  // "today", "yesterday", "3 days ago", then the date as on the rest of the site.
+  function when(ms) {
+    const d = new Date(ms);
+    const now = new Date();
+    const days = Math.round((new Date(now.getFullYear(), now.getMonth(), now.getDate())
+      - new Date(d.getFullYear(), d.getMonth(), d.getDate())) / 86400000);
+    if (days <= 0) return 'today';
+    if (days === 1) return 'yesterday';
+    if (days < 7) return days + ' days ago';
+    return pad2(d.getMonth() + 1) + '.' + pad2(d.getDate()) + '.' + d.getFullYear();
+  }
+  const count = (n, one) => { n = Number(n) || 0; return n + ' ' + (n === 1 ? one : one + 's'); };
+
+  fetch(API + '/forum')
+    .then((r) => { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+    .then((data) => {
+      const rows = (Array.isArray(data.sections) ? data.sections : [])
+        .filter((s) => s.last_post_id && s.last_title)
+        .sort((a, b) => b.last_post_at - a.last_post_at)
+        .slice(0, SHOWN_THREADS);
+      for (const s of rows) {
+        const li = document.createElement('li');
+        li.className = 'fr-row';
+        const a = document.createElement('a');
+        a.className = 'fr-t';
+        a.href = 'forum/?p=' + encodeURIComponent(s.last_post_id);
+        a.textContent = s.last_title;
+        const meta = document.createElement('span');
+        meta.className = 'fr-meta';
+        const t = document.createElement('time');
+        t.dateTime = new Date(s.last_post_at).toISOString();
+        t.textContent = when(s.last_post_at);
+        meta.append(s.name + ' · ' + (s.last_username ? s.last_username + ', ' : ''), t);
+        li.append(a, meta);
+        list.append(li);
+      }
+      list.hidden = rows.length === 0;
+
+      const st = data.stats;
+      if (st) {
+        stats.textContent = [count(st.members, 'member'), count(st.threads, 'thread'), count(st.posts, 'post')].join(' · ');
+        stats.hidden = false;
+      }
+    })
+    .catch(() => { /* leave the list and totals hidden */ });
+})();
+
 /* ---------------- share ---------------- */
 (function share() {
   const btn = $('share');

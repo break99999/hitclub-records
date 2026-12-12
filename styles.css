@@ -126,11 +126,13 @@ button { font: inherit; color: inherit; }
   .mod-id { order: 1; }
   .mod-release { order: 2; }
   .mod-player { order: 3; }
-  .mod-news { order: 4; }
-  .mod-roster { order: 5; }
-  .mod-list { order: 6; }
-  .mod-touch { order: 7; }
-  .mod-guest { order: 8; }
+  .mod-merch { order: 4; }
+  .mod-news { order: 5; }
+  .mod-forum { order: 6; }
+  .mod-roster { order: 7; }
+  .mod-list { order: 8; }
+  .mod-touch { order: 9; }
+  .mod-guest { order: 10; }
 }
 
 /* ---------- modules ---------- */
@@ -307,6 +309,49 @@ textarea { padding: 8px; line-height: 1.5; resize: vertical; min-height: 110px; 
 .rel-count { padding: 6px 10px; background: var(--well); border: 1px solid var(--line); }
 .rel-count b { color: var(--link); }
 .btns { display: flex; flex-wrap: wrap; gap: 8px; margin-top: auto; padding-top: 4px; }
+
+/* ---------- merch box (filled by script.js from merch/items.json) ---------- */
+.mm {
+  margin: 0;
+  padding: 14px 14px 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(220px, 1fr));
+  gap: 10px;
+}
+.mm-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  height: 100%;
+  padding: 8px;
+  background: var(--tile);
+  border: 1px solid var(--line);
+  text-decoration: none;
+}
+.mm-item:hover { border-color: var(--red); }
+.mm-photo {
+  flex: 0 0 72px;
+  width: 72px;
+  height: 72px;
+  object-fit: cover;
+  border: 1px solid #000;
+  background: #1d1e22 url("assets/mark.svg") center / 46% no-repeat;
+}
+.mm-text { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+.mm-name { color: var(--link); font-weight: bold; line-height: 1.35; overflow-wrap: anywhere; }
+.mm-item:hover .mm-name { color: #fff; text-decoration: underline; }
+.mm-kind { font-size: 11px; color: var(--muted); }
+.mm-price { color: var(--head); font-weight: bold; }
+.mm-foot { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 10px 16px; }
+
+/* ---------- forum box (filled by script.js from the forum API) ---------- */
+.fr-list { margin: 0; padding: 0; list-style: none; border-top: 1px solid var(--line-soft); }
+.fr-row { padding: 8px 14px; border-bottom: 1px solid var(--line-soft); }
+.fr-t { display: block; font-weight: bold; overflow-wrap: anywhere; }
+.fr-meta { display: block; font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.fr-stats { padding: 6px 14px; background: var(--well); border-bottom: 1px solid var(--line-soft); font-size: 11px; color: var(--muted); }
+.fr-go { display: flex; flex-wrap: wrap; gap: 8px; }
 
 /* ---------- news ---------- */
 .news { padding: 12px 14px; border-bottom: 1px solid var(--line-soft); }

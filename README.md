@@ -11,8 +11,8 @@ tracklist, and uses the same EmailOctopus sign-up form, so both fill one mailing
 
 - `index.html` — the page. News, the roster and the label details are written straight into it.
 - `styles.css` — the look. Colours are at the top.
-- `script.js` — the player and its tracklist (`TRACKS`), the release countdown, the Share
-  button and the mailing-list form.
+- `script.js` — the player and its tracklist (`TRACKS`), the release countdown, the Merch and
+  Forum boxes, the Share button and the mailing-list form.
 - `guestbook.js` — the guestbook (see below), and the comment walls on the artist pages.
 - `artists/` — one page per artist (see "Artist pages" below): `artists.js` holds every
   artist's details, `artist.js` builds the pages from it, and each artist has a folder
@@ -116,6 +116,10 @@ Two kinds of items, sent out differently:
 - **Print-on-demand** (`"from": "pod"`: shirts, hoodies): order it from Printful (or
   Printify) for that customer, and they print it and ship it straight to them (see
   "Sending out a shirt" below).
+
+The home page has a Merch box too: `script.js` lists the same items from `items.json` (drafts
+left out), each linking to its card on the merch page, so there is nothing to change there
+by hand.
 
 ### The items (`merch/items.json`)
 
@@ -289,6 +293,11 @@ moderator tools (delete, sticky, lock, move, ban, clean out spammers). The page 
 in `forum/`; everything it shows comes from the forum API in `forum-api/` (a Cloudflare Worker
 with its own D1 database, separate from the guestbook's). The API's address is `data-api` on
 `<main id="forum">` in `forum/index.html`.
+
+The home page's Forum box shows the newest thread in each section (up to four, newest
+first) and the member, thread and post totals, from the same API (`data-api` on
+`<section id="forum">` in `index.html`; on localhost it uses the local API on port 8788).
+If the API doesn't answer, the box just shows its links.
 
 Moderating happens on the forum itself: log in with a moderator or admin account and the
 tools show up on threads, posts and profiles. Forgotten passwords: an admin opens the

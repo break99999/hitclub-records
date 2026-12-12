@@ -56,7 +56,7 @@
         <div class="mod-body id-info">
           <p class="id-name" id="id-name">Hitclub Records</p>
           <!-- Change this date whenever the page changes. -->
-          <p class="muted small id-updated">Last updated: 12.10.2026</p>
+          <p class="muted small id-updated">Last updated: 12.12.2026</p>
         </div>
       </section>
 
@@ -75,6 +75,17 @@
         <ol class="pl-list" id="pl-list"></ol>
         <noscript><p class="pl-noscript">Turn on JavaScript to see the tracklist, or <a href="https://howthehitclubstolechristmas.com/#list">see it on the album site</a>.</p></noscript>
         <button type="button" class="pl-more" id="pl-more" aria-expanded="false" aria-controls="pl-list" hidden>All 14 tracks »</button>
+      </section>
+
+      <!-- What's in the shop: script.js lists the items in merch/items.json (drafts left
+           out), each linking to its card on the merch page. Change the items there. -->
+      <section class="mod mod-merch" id="merch" aria-labelledby="merch-title">
+        <h2 class="mh" id="merch-title">Merch</h2>
+        <ul class="mm" id="mm-list" hidden></ul>
+        <div class="mod-body mm-foot">
+          <p>CDs, shirts and more. <a href="shipping/">Ships to most countries.</a></p>
+          <a class="btn btn-red" href="merch/">Shop merch</a>
+        </div>
       </section>
 
       <section class="mod mod-touch" aria-labelledby="touch-title">
@@ -150,6 +161,21 @@
           <p class="muted small"><time datetime="2026-12-08">12.08.2026</time></p>
           <p><a href="https://howthehitclubstolechristmas.com/">howthehitclubstolechristmas.com</a></p>
         </article>
+      </section>
+
+      <!-- The forum in short: the newest thread in each section and the totals, from the
+           forum API (data-api; on localhost the local API on port 8788). script.js fills
+           it in; without it the box is just the links. -->
+      <section class="mod mod-forum" id="forum" aria-labelledby="forum-title"
+               data-api="https://hitclub-forum.hitclub-comments.workers.dev">
+        <h2 class="mh" id="forum-title">Forum</h2>
+        <p class="mod-body">The Hitclub message board: releases, the scene, shows and everything else.</p>
+        <ul class="fr-list" id="fr-list" hidden></ul>
+        <p class="fr-stats" id="fr-stats" hidden></p>
+        <div class="mod-body fr-go">
+          <a class="btn btn-red" href="forum/">Go to the forum</a>
+          <a class="btn" href="forum/?register">Register</a>
+        </div>
       </section>
 
       <section class="mod mod-roster" id="roster" aria-labelledby="roster-title">
