@@ -168,21 +168,6 @@
         </article>
       </section>
 
-      <!-- The forum in short: the newest thread in each section and the totals, from the
-           forum API (data-api; on localhost the local API on port 8788). script.js fills
-           it in; without it the box is just the links. -->
-      <section class="mod mod-forum" id="forum" aria-labelledby="forum-title"
-               data-api="https://hitclub-forum.hitclub-comments.workers.dev">
-        <h2 class="mh" id="forum-title">Forum</h2>
-        <p class="mod-body">The Hitclub message board: releases, the scene, shows and everything else.</p>
-        <ul class="fr-list" id="fr-list" hidden></ul>
-        <p class="fr-stats" id="fr-stats" hidden></p>
-        <div class="mod-body fr-go">
-          <a class="btn btn-red" href="forum/">Go to the forum</a>
-          <a class="btn" href="forum/?register">Register</a>
-        </div>
-      </section>
-
       <section class="mod mod-roster" id="roster" aria-labelledby="roster-title">
         <h2 class="mh" id="roster-title">The roster (14)</h2>
         <!-- Each artist: a photo square and the name, linking to their page in
@@ -204,6 +189,21 @@
           <li data-artist="epic-fail"><a href="artists/epic-fail/"><span class="photo" aria-hidden="true"></span><span class="r-name">epic fail</span></a></li>
           <li data-artist="dan-desolate"><a href="artists/dan-desolate/"><span class="photo" aria-hidden="true"></span><span class="r-name">Dan Desolate</span></a></li>
         </ul>
+      </section>
+
+      <!-- The forum in short: the newest thread in each section and the totals, from the
+           forum API (data-api; on localhost the local API on port 8788). script.js fills
+           it in; without it the box is just the links. -->
+      <section class="mod mod-forum" id="forum" aria-labelledby="forum-title"
+               data-api="https://hitclub-forum.hitclub-comments.workers.dev">
+        <h2 class="mh" id="forum-title">Forum</h2>
+        <p class="mod-body">The Hitclub message board: releases, the scene, shows and everything else.</p>
+        <ul class="fr-list" id="fr-list" hidden></ul>
+        <p class="fr-stats" id="fr-stats" hidden></p>
+        <div class="mod-body fr-go">
+          <a class="btn btn-red" href="forum/">Go to the forum</a>
+          <a class="btn" href="forum/?register">Register</a>
+        </div>
       </section>
 
     </div>

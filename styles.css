@@ -128,8 +128,8 @@ button { font: inherit; color: inherit; }
   .mod-player { order: 3; }
   .mod-merch { order: 4; }
   .mod-news { order: 5; }
-  .mod-forum { order: 6; }
-  .mod-roster { order: 7; }
+  .mod-roster { order: 6; }
+  .mod-forum { order: 7; }
   .mod-list { order: 8; }
   .mod-touch { order: 9; }
   .mod-guest { order: 10; }
