@@ -552,6 +552,24 @@ select {
 .thanks .mod-body p + p { margin-top: 10px; }
 .thanks .btns { margin-top: 14px; }
 
+/* ---------- policy pages (privacy/, shipping/) ---------- */
+.page-policy > .mod { flex: 1 1 100%; min-width: 0; }
+.policy .mod-body { line-height: 1.55; }
+.policy .mod-body p + p { margin-top: 10px; }
+.policy b { color: var(--head); }
+.policy ul { margin: 0; padding-left: 18px; }
+.policy li + li { margin-top: 8px; }
+.policy-date { color: var(--muted); font-size: 11px; }
+.rates-wrap { margin: 12px 0 10px; overflow-x: auto; }
+.rates { border-collapse: collapse; min-width: 100%; }
+.rates th, .rates td { padding: 7px 12px 7px 0; border-bottom: 1px solid var(--line-soft); text-align: left; vertical-align: top; }
+.rates thead th { color: var(--muted); font-weight: normal; border-bottom-color: var(--line); }
+.rates tbody th { color: var(--head); font-weight: normal; }
+@media (max-width: 480px) { .rates th, .rates td { padding-right: 8px; } .rates tbody th { width: 34%; } }
+.rates td { color: var(--head); white-space: nowrap; }
+.rates tr > :last-child { padding-right: 0; }
+.rates-extra { display: block; color: var(--muted); font-size: 11px; }
+
 /* ---------- footer ---------- */
 .foot {
   padding: 14px 16px 28px;

@@ -22,6 +22,8 @@ tracklist, and uses the same EmailOctopus sign-up form, so both fill one mailing
   in the browser, and `thanks/` is the page Stripe sends people to after they've paid.
 - `shop-api/` — the shop's back end, a Cloudflare Worker that turns a cart into a Stripe
   checkout page.
+- `shipping/` — Shipping & returns; `privacy/` — the privacy policy. Both are linked from
+  every page's footer (see "Policy pages" under "Merch" below).
 - `forum/` — the forum's page (`index.html`, `forum.js`, `forum.css`, `bbcode.js` for post formatting).
 - `forum-api/` — the forum's back end, a Cloudflare Worker (see its own README).
 - `CNAME` — tells GitHub Pages the site's domain. Don't delete it.
@@ -193,6 +195,21 @@ The regions now (December 2026), and where the numbers come from:
 - Buyers abroad may be charged import tax or a handling fee by their country on delivery
   (the merch page says so). Printful may also add VAT or GST to its own bill for shirts sent
   to some countries, which comes out of what you make on them.
+
+### Policy pages (`shipping/`, `privacy/`)
+
+- **Shipping & returns** (`shipping/`): its rates table is filled in from `merch/items.json`, so
+  it always matches the cart (the region named "your country" shows as "Everywhere else").
+  Everything else on it is written by hand: the shipping times, the 30-day promise for
+  damaged, wrong or lost orders, no returns for a wrong size or a change of mind, and that we
+  email tracking. Keep it true; if you do things differently, change the page.
+- **Privacy policy** (`privacy/`): says what each part of the site collects (orders, the
+  newsletter, the guestbook and comment walls, the forum, visit counts, email) and who else
+  handles it. When something new collects information (a new form, a new service), add it
+  there and change the date at the top.
+- In Stripe, **Settings → Public details**, put https://hitclubrecords.com/privacy/ as the
+  privacy policy and https://hitclubrecords.com/shipping/ as the refund/terms page, so they
+  show on Stripe's checkout page and receipts too.
 
 ### Orders
 

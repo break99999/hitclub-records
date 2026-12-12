@@ -1,0 +1,171 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Shipping &amp; returns — Hitclub Records</title>
+  <meta name="description" content="Where Hitclub Records merch ships, what it costs, how long it takes, and what happens if something goes wrong.">
+  <meta name="theme-color" content="#0a0a0b">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7cf0002d4f4040b6ad308b0b3d24f08b"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <p class="construction">Website under construction</p>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="site" href="../">hitclubrecords.com</a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../#release">Releases</a>
+        <a href="../#roster">Artists</a>
+        <a href="../merch/">Merch</a>
+        <a href="../#news">News</a>
+        <a href="../forum/">Forum</a>
+        <a href="../#guestbook">Guestbook</a>
+        <a href="mailto:HQ@hitclubrecords.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- The rates table is filled in from merch/items.json by the script at the bottom, so it
+       always matches the cart. The times and promises below are written by hand: keep them
+       true. See "Merch" in README.md. -->
+  <main id="main" class="page page-policy">
+    <section class="mod policy" aria-labelledby="ship-title">
+      <h1 class="mh" id="ship-title">Shipping &amp; returns</h1>
+      <div class="mod-body">
+        <p>Where our <a href="../merch/">merch</a> ships, what it costs, how long it takes, and what happens if something goes wrong. Anything not answered here: <a href="mailto:HQ@hitclubrecords.com?subject=Merch%20order">HQ@hitclubrecords.com</a>.</p>
+        <p class="policy-date">Last updated December 12, 2026.</p>
+      </div>
+    </section>
+
+    <section class="mod policy" aria-labelledby="s-where">
+      <h2 class="mh" id="s-where">Where we ship</h2>
+      <div class="mod-body">
+        <p>To the US and most other countries: the "Ship to" list in your cart has them all. A few places are left out because the mail or our printer can't reach them right now. If yours isn't there, <a href="mailto:HQ@hitclubrecords.com?subject=Shipping%20to%20my%20country">email us</a> and we'll see what we can do.</p>
+      </div>
+    </section>
+
+    <section class="mod policy" aria-labelledby="s-cost">
+      <h2 class="mh" id="s-cost">What shipping costs</h2>
+      <div class="mod-body">
+        <p>Your cart works out shipping from where the order is going, and you see it before you pay. Things sent from the same place travel together: the first one costs the first rate, and each one after it costs less.</p>
+        <div class="rates-wrap">
+          <table class="rates" id="rates" hidden>
+            <thead><tr><th scope="col">Ship to</th></tr></thead>
+            <tbody></tbody>
+          </table>
+        </div>
+        <p class="fine" id="rates-note">CDs are mailed by us. Shirts are printed to order and shipped by our print-on-demand partner, so an order with both comes in two packages.</p>
+      </div>
+    </section>
+
+    <section class="mod policy" aria-labelledby="s-time">
+      <h2 class="mh" id="s-time">How long it takes</h2>
+      <div class="mod-body">
+        <ul>
+          <li><b>CDs:</b> we mail them within 5 business days of your order. They usually take 2–8 business days to arrive in the US and 1–4 weeks elsewhere, sometimes longer through customs.</li>
+          <li><b>Shirts:</b> printed for you after you order, which usually takes 2–7 business days (longer around the holidays). Then they usually take 3–8 business days to arrive in the US and 1–3 weeks elsewhere.</li>
+          <li>When your order ships, we'll email you its tracking number if the service gives one.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mod policy" aria-labelledby="s-customs">
+      <h2 class="mh" id="s-customs">Customs and import fees</h2>
+      <div class="mod-body">
+        <p>Orders going outside the US may be charged import tax, duty or a handling fee by your country when they arrive. Those are paid to your country's post office or customs, not to us, and they aren't part of our prices or shipping.</p>
+      </div>
+    </section>
+
+    <section class="mod policy" aria-labelledby="s-returns">
+      <h2 class="mh" id="s-returns">Returns and refunds</h2>
+      <div class="mod-body">
+        <ul>
+          <li><b>Something wrong with your order?</b> If it arrives damaged, misprinted, or isn't what you ordered, email <a href="mailto:HQ@hitclubrecords.com?subject=Problem%20with%20my%20order">HQ@hitclubrecords.com</a> within 30 days of getting it, with your name and a photo. We'll send a replacement, or a full refund if we can't. You don't need to send anything back.</li>
+          <li><b>Never arrived?</b> If your order hasn't turned up 30 days after it shipped (60 days outside the US), email us. If it's lost, we'll send a new one or refund you.</li>
+          <li><b>Wrong size or changed your mind:</b> shirts are printed just for you, so we can't take them back or swap sizes, and we don't take back CDs either. Please check sizes before you order.</li>
+          <li><b>Wrong address:</b> please check your address at checkout. If a package comes back or gets lost because the address was wrong, we can send it again, but you'll pay for shipping again.</li>
+          <li><b>Refunds</b> go back to the card or account you paid with, through Stripe. They usually show up within 5–10 business days.</li>
+        </ul>
+      </div>
+    </section>
+
+    <section class="mod policy" aria-labelledby="s-change">
+      <h2 class="mh" id="s-change">Changing or cancelling an order</h2>
+      <div class="mod-body">
+        <p>Email us as soon as you can. We can change or cancel an order until it's been printed or mailed. Shirts often go to print within a day, so be quick.</p>
+        <p>If a charge from Hitclub Records looks wrong, please email us before going to your bank: we'll sort it out faster.</p>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    © 2026 Hitclub Records · <a href="mailto:HQ@hitclubrecords.com">HQ@hitclubrecords.com</a>
+    · <a href="../shipping/">Shipping &amp; returns</a> · <a href="../privacy/">Privacy</a>
+  </footer>
+
+  <script>
+    // Fills the rates table from merch/items.json, the same file the cart uses.
+    (async () => {
+      const table = document.getElementById('rates');
+      // Who sends what ("from" in items.json), as column headings.
+      const SENDERS = { us: 'CDs', pod: 'Shirts' };
+      const money = (n) => '$' + (Number.isInteger(n) ? String(n) : n.toFixed(2));
+      let catalog;
+      try {
+        const res = await fetch('../merch/items.json', { cache: 'no-cache' });
+        if (!res.ok) throw new Error(res.status);
+        catalog = await res.json();
+      } catch {
+        return; // no table then; the text above still says the cart shows the cost
+      }
+      const forSale = (catalog.items || []).filter((i) => !i.draft && !i.soldOut && i.price > 0);
+      const senders = Object.keys(SENDERS).filter((k) => forSale.some((i) => i.from === k));
+      if (!senders.length) return;
+
+      const headRow = table.tHead.rows[0];
+      for (const k of senders) {
+        const th = document.createElement('th');
+        th.scope = 'col';
+        th.textContent = SENDERS[k];
+        headRow.append(th);
+      }
+      for (const region of catalog.shipping || []) {
+        const tr = document.createElement('tr');
+        const name = String(region.name || '');
+        const th = document.createElement('th');
+        th.scope = 'row';
+        // The last region is called "your country" so Stripe says "Shipping to your country".
+        th.textContent = name === 'your country' ? 'Everywhere else'
+          : name.charAt(0).toUpperCase() + name.slice(1);
+        tr.append(th);
+        for (const k of senders) {
+          const td = document.createElement('td');
+          const rate = region.rates && region.rates[k];
+          if (!rate) {
+            td.textContent = "Can't ship yet";
+            td.className = 'muted';
+          } else {
+            td.append(money(rate.first) + ' first');
+            const extra = document.createElement('span');
+            extra.className = 'rates-extra';
+            extra.textContent = '+' + money(rate.extra) + ' each extra';
+            td.append(extra);
+          }
+          tr.append(td);
+        }
+        table.tBodies[0].append(tr);
+      }
+      table.hidden = false;
+    })();
+  </script>
+</body>
+</html>
