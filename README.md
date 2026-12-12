@@ -19,7 +19,9 @@ tracklist, and uses the same EmailOctopus sign-up form, so both fill one mailing
   (`artists/healer/` and so on) with a small `index.html`.
 - `merch/` — the merch page and cart (see "Merch" below): `items.json` holds the items,
   prices and shipping, `shop.js` builds the page and runs the cart, `cart.js` keeps the cart
-  in the browser, and `thanks/` is the page Stripe sends people to after they've paid.
+  in the browser (after changing either script, raise the `?v=` number where the pages load
+  them, or browsers may run an old copy with the new page), and `thanks/` is the page
+  Stripe sends people to after they've paid.
 - `shop-api/` — the shop's back end, a Cloudflare Worker that turns a cart into a Stripe
   checkout page.
 - `shipping/` — Shipping & returns; `privacy/` — the privacy policy. Both are linked from

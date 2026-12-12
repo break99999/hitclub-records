@@ -413,7 +413,8 @@
         if (target && !target.hidden) target.scrollIntoView();
       }
     })
-    .catch(() => {
+    .catch((err) => {
+      console.error('merch page:', err);
       shop.textContent = '';
       shop.append(make('p', 'shop-msg', "Couldn't load the merch. Reload the page to try again."));
     });
