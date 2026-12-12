@@ -1,0 +1,64 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Thanks for your order — Hitclub Records</title>
+  <meta name="robots" content="noindex">
+  <meta name="theme-color" content="#0a0a0b">
+
+  <link rel="icon" href="../../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../../assets/favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../../styles.css">
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7cf0002d4f4040b6ad308b0b3d24f08b"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <p class="construction">Website under construction</p>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="site" href="../../">hitclubrecords.com</a>
+      <nav aria-label="Main">
+        <a href="../../">Home</a>
+        <a href="../../#release">Releases</a>
+        <a href="../../#roster">Artists</a>
+        <a href="../" aria-current="true">Merch</a>
+        <a href="../../#news">News</a>
+        <a href="../../forum/">Forum</a>
+        <a href="../../#guestbook">Guestbook</a>
+        <a href="mailto:HQ@hitclubrecords.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <!-- Stripe sends people here after they've paid (success_url in shop-api/src/shop.js),
+       with ?session_id=… on the end. The script at the bottom empties their cart then. -->
+  <main id="main" class="page page-merch">
+    <section class="mod thanks" aria-labelledby="thanks-title">
+      <h1 class="mh" id="thanks-title">Thanks for your order!</h1>
+      <div class="mod-body">
+        <p>Your payment went through, and Stripe is emailing you a receipt.</p>
+        <p>We'll send your order to the address you gave at checkout. Things we make to order take a little longer to ship than CDs.</p>
+        <p>Questions, or something wrong with the address? Email <a href="mailto:HQ@hitclubrecords.com?subject=My%20merch%20order">HQ@hitclubrecords.com</a>.</p>
+        <div class="btns">
+          <a class="btn btn-red" href="../">Back to the merch</a>
+          <a class="btn" href="../../">Home</a>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="foot">
+    © 2026 Hitclub Records · <a href="mailto:HQ@hitclubrecords.com">HQ@hitclubrecords.com</a>
+  </footer>
+
+  <script src="../cart.js"></script>
+  <script>
+    // Only Stripe sends people here with a session_id, after they've paid.
+    if (new URLSearchParams(location.search).has('session_id')) window.HitclubCart.clear();
+  </script>
+</body>
+</html>

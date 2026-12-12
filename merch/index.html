@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Merch — Hitclub Records</title>
+  <meta name="description" content="Hitclub Records merch: CDs, shirts and more from the label and its artists.">
+  <meta name="theme-color" content="#0a0a0b">
+
+  <link rel="canonical" href="https://hitclubrecords.com/merch/">
+
+  <meta property="og:type" content="website">
+  <meta property="og:url" content="https://hitclubrecords.com/merch/">
+  <meta property="og:title" content="Merch — Hitclub Records">
+  <meta property="og:description" content="CDs, shirts and more from Hitclub Records.">
+  <meta property="og:image" content="https://hitclubrecords.com/assets/og.png">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+
+  <link rel="icon" href="../assets/favicon.svg" type="image/svg+xml">
+  <link rel="icon" href="../assets/favicon.png" type="image/png" sizes="32x32">
+  <link rel="apple-touch-icon" href="../assets/apple-touch-icon.png">
+  <link rel="stylesheet" href="../styles.css">
+  <!-- Cloudflare Web Analytics --><script type='module' src='https://static.cloudflareinsights.com/beacon.min.js' data-cf-beacon='{"token": "7cf0002d4f4040b6ad308b0b3d24f08b"}'></script><!-- End Cloudflare Web Analytics -->
+</head>
+<body>
+  <a class="skip" href="#main">Skip to content</a>
+
+  <p class="construction">Website under construction</p>
+
+  <header class="topbar">
+    <div class="topbar-in">
+      <a class="site" href="../">hitclubrecords.com</a>
+      <nav aria-label="Main">
+        <a href="../">Home</a>
+        <a href="../#release">Releases</a>
+        <a href="../#roster">Artists</a>
+        <a href="./" aria-current="page">Merch</a>
+        <a href="../#news">News</a>
+        <a href="../forum/">Forum</a>
+        <a href="../#guestbook">Guestbook</a>
+        <a href="mailto:HQ@hitclubrecords.com">Contact</a>
+      </nav>
+    </div>
+  </header>
+
+  <main id="main" class="page page-merch">
+
+    <section class="mod shop-head" aria-labelledby="merch-title">
+      <h1 class="mh" id="merch-title">Merch</h1>
+      <div class="mod-body">
+        <p>CDs, shirts and more from Hitclub Records and the roster.</p>
+        <p class="shop-cartlink" id="cart-link" hidden><a href="#cart">Your cart: <span id="cart-count"></span> »</a></p>
+      </div>
+    </section>
+
+    <!-- shop.js fills this with one card per item in merch/items.json.
+         Change the items there, not here. The shop API's address is data-api. -->
+    <div class="shop" id="shop" data-api="https://hitclub-shop.hitclub-comments.workers.dev">
+      <noscript><p class="shop-msg">Turn on JavaScript to see the merch.</p></noscript>
+    </div>
+
+    <section class="mod shop-empty" id="shop-empty" aria-labelledby="empty-title" hidden>
+      <h2 class="mh" id="empty-title">Coming soon</h2>
+      <div class="mod-body">
+        <p>Nothing for sale just yet. <a href="../#list">Join the mailing list</a> to hear first when it is.</p>
+      </div>
+    </section>
+
+    <!-- The cart (shop.js fills it; it's hidden while empty). -->
+    <section class="mod cart" id="cart" aria-labelledby="cart-title" hidden>
+      <h2 class="mh" id="cart-title">Your cart</h2>
+      <ul class="cart-lines" id="cart-lines"></ul>
+      <div class="cart-foot">
+        <div class="cart-ship">
+          <label for="cart-country">Ship to</label>
+          <select id="cart-country"></select>
+        </div>
+        <dl class="cart-sums">
+          <dt>Subtotal</dt><dd id="cart-subtotal"></dd>
+          <dt>Shipping</dt><dd id="cart-shipping"></dd>
+          <dt class="cart-total">Total</dt><dd class="cart-total" id="cart-total"></dd>
+        </dl>
+        <button class="btn btn-red cart-go" id="cart-checkout" type="button">Check out</button>
+        <p class="cart-status" id="cart-status" role="status" aria-live="polite"></p>
+        <p class="fine">Next you'll give your address and pay on Stripe's secure checkout page.</p>
+      </div>
+    </section>
+
+    <section class="mod shop-how" aria-labelledby="how-title">
+      <h2 class="mh" id="how-title">How ordering works</h2>
+      <ul class="how">
+        <li><b>Cart:</b> add what you'd like, pick the country it's going to, and check out. Shipping is worked out from where it's going, and you see it before you pay.</li>
+        <li><b>Paying:</b> checkout is on Stripe (card, Apple Pay, Google Pay). Your card details go to Stripe, never to us.</li>
+        <li><b>Receipt:</b> Stripe emails you one as soon as you've paid.</li>
+        <li><b>Outside the US:</b> your country may charge import tax or a handling fee when the package arrives. That's paid there, not to us.</li>
+        <li><b>Shipping somewhere not on the list?</b> <a href="mailto:HQ@hitclubrecords.com?subject=Merch%20order">Email us</a> and we'll see what we can do.</li>
+        <li><b>Questions about an order:</b> <a href="mailto:HQ@hitclubrecords.com">HQ@hitclubrecords.com</a></li>
+      </ul>
+    </section>
+
+  </main>
+
+  <footer class="foot">
+    © 2026 Hitclub Records · <a href="mailto:HQ@hitclubrecords.com">HQ@hitclubrecords.com</a>
+  </footer>
+
+  <script src="cart.js"></script>
+  <script src="shop.js"></script>
+</body>
+</html>

@@ -1,0 +1,14 @@
+{
+  "name": "hitclub-shop",
+  "private": true,
+  "description": "Shop API for hitclubrecords.com/merch (Cloudflare Worker): turns a cart into a Stripe Checkout page",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler dev --port 8790",
+    "deploy": "wrangler deploy",
+    "test": "node --test --test-concurrency=1 \"tests/*.test.mjs\""
+  },
+  "devDependencies": {
+    "wrangler": "^4.172.1"
+  }
+}

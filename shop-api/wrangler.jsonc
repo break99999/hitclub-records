@@ -1,0 +1,24 @@
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "hitclub-shop",
+  "main": "src/index.js",
+  "compatibility_date": "2026-12-01",
+  "workers_dev": true,
+  "observability": { "enabled": true },
+
+  "vars": {
+    // The site whose merch/items.json lists what's for sale. Buyers come back to its
+    // merch/thanks/ page after paying.
+    "SITE_URL": "https://hitclubrecords.com",
+    // Sites allowed to start a checkout from a browser, comma-separated.
+    "ALLOWED_ORIGINS": "https://hitclubrecords.com,https://www.hitclubrecords.com",
+    // "true" lets items marked "draft" in items.json be bought too. Keep "false" here;
+    // .dev.vars turns it on for testing on this computer.
+    "ALLOW_DRAFTS": "false",
+    // "true" has Stripe Tax add sales tax at checkout (Stripe charges extra for it, and it
+    // has to be set up in the Stripe dashboard first).
+    "STRIPE_TAX": "false"
+  }
+  // Secrets (set with `npx wrangler secret put NAME` in this folder, never written here):
+  //   STRIPE_SECRET_KEY  a Stripe secret or restricted key (see "Merch" in the site's README.md)
+}

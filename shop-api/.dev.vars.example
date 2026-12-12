@@ -1,0 +1,12 @@
+# Copy this file to .dev.vars (never committed) for running the shop API on this computer
+# with `npm run dev`. Use Stripe's TEST keys here, never the live ones.
+
+# Stripe dashboard → Developers → API keys, in test mode / a sandbox: the secret key
+# (sk_test_…) or a restricted key (rk_test_…).
+STRIPE_SECRET_KEY=
+
+# The local copy of the site (python -m http.server 8095 in the site folder).
+SITE_URL=http://localhost:8095
+ALLOWED_ORIGINS=http://localhost:8095,http://localhost:8096,http://localhost:8097
+ALLOW_DRAFTS=true
+SHOW_ERRORS=true
