@@ -815,13 +815,20 @@
       const f = file.files && file.files[0];
       file.value = '';
       if (!f) return;
+      status(stPic, '');
+      let bmp;
+      try { bmp = await openPicture(f); } catch (err) { status(stPic, err.message, true); return; }
       upBtn.disabled = true;
-      status(stPic, 'Uploading…');
       try {
-        await api('POST', '/me/avatar', await shrinkPicture(f, { side: PIC_SIDE, crop: true, maxBytes: PIC_MAX_BYTES }));
-        showPic();
-        status(stPic, 'Picture saved.');
+        const rect = await cropSquare(bmp); // they pick the square to keep, or cancel
+        if (rect) {
+          status(stPic, 'Uploading…');
+          await api('POST', '/me/avatar', await encodePicture(bmp, { side: PIC_SIDE, maxBytes: PIC_MAX_BYTES, rect }));
+          showPic();
+          status(stPic, 'Picture saved.');
+        }
       } catch (err) { status(stPic, err.message, true); }
+      if (bmp.close) bmp.close();
       upBtn.disabled = !canPost();
     });
     rmBtn.addEventListener('click', async () => {
@@ -839,7 +846,7 @@
         h('div', { class: 'f-field' },
           h('span', { class: 'f-label' }, 'Picture'),
           h('div', { class: 'f-row' }, upBtn, rmBtn, file),
-          h('p', { class: 'small muted' }, 'JPEG, PNG, WebP or GIF. It’s cropped to a square and shrunk to 256 × 256 (GIFs stop moving).'),
+          h('p', { class: 'small muted' }, 'JPEG, PNG, WebP or GIF, any shape: you pick the square to keep. It’s shrunk to 256 × 256 (GIFs stop moving).'),
           stPic),
         field('Or a link to a picture (https://…)', pic, 'f-ac-pic'),
         field('Title (shows under your name on every post)', title, 'f-ac-title'))),
@@ -1395,20 +1402,18 @@
   const POST_PIC_MAX_BYTES = 1500000;
   const GIF_MAX_BYTES = 4 * 1024 * 1024;    // the API's IMAGE_MAX_BYTES
 
-  // Any picture the browser can open, shrunk (and for profile pictures cropped to the middle
-  // square), as WebP, or JPEG where the browser can't make WebP. Redrawing it also drops
-  // hidden data such as where a photo was taken.
-  async function shrinkPicture(f, { side, crop, maxBytes }) {
+  // Any picture the browser can open (a GIF gives its first frame).
+  async function openPicture(f) {
     if (f.type && !f.type.startsWith('image/')) throw new Error('That file isn’t a picture.');
     if (f.size > 25 * 1024 * 1024) throw new Error('That picture is too big (25 MB at most).');
-    let bmp;
-    try { bmp = await createImageBitmap(f); } catch (e) { throw new Error('That picture couldn’t be opened. Try a JPEG or PNG.'); }
-    let sx = 0, sy = 0, sw = bmp.width, sh = bmp.height;
-    if (crop) {
-      sw = sh = Math.min(bmp.width, bmp.height);
-      sx = (bmp.width - sw) / 2;
-      sy = (bmp.height - sh) / 2;
-    }
+    try { return await createImageBitmap(f); } catch (e) { throw new Error('That picture couldn’t be opened. Try a JPEG or PNG.'); }
+  }
+
+  // The picture, or the part of it in rect ({ x, y, w, h } in its own pixels), shrunk to `side`
+  // on its longest side, as WebP, or JPEG where the browser can't make WebP. Redrawing it also
+  // drops hidden data such as where a photo was taken.
+  async function encodePicture(bmp, { side, maxBytes, rect }) {
+    const { x: sx, y: sy, w: sw, h: sh } = rect || { x: 0, y: 0, w: bmp.width, h: bmp.height };
     const scale = Math.min(1, side / Math.max(sw, sh));
     const w = Math.max(1, Math.round(sw * scale));
     const ht = Math.max(1, Math.round(sh * scale));
@@ -1416,7 +1421,6 @@
     const ctx = canvas.getContext('2d');
     ctx.imageSmoothingQuality = 'high';
     ctx.drawImage(bmp, sx, sy, sw, sh, 0, 0, w, ht);
-    if (bmp.close) bmp.close();
     const encode = (type, q) => new Promise((resolve) => canvas.toBlob(resolve, type, q));
     for (const q of [0.88, 0.75, 0.6, 0.45]) {
       let blob = await encode('image/webp', q);
@@ -1426,13 +1430,202 @@
     throw new Error('That picture couldn’t be made small enough.');
   }
 
+  async function shrinkPicture(f, { side, maxBytes }) {
+    const bmp = await openPicture(f);
+    try { return await encodePicture(bmp, { side, maxBytes }); } finally { if (bmp.close) bmp.close(); }
+  }
+
+  // A window for picking the square of a profile picture: drag the picture (or use the arrow
+  // keys), zoom with the slider, the mouse wheel, two fingers or + and −. Resolves to the square
+  // in the picture's own pixels ({ x, y, w, h }), or null if they cancel.
+  function cropSquare(bmp) {
+    return new Promise((resolve) => {
+      const W = bmp.width, H = bmp.height, short = Math.min(W, H);
+      const MAX_ZOOM = 4;
+      let zoom = 1, cx = W / 2, cy = H / 2; // zoom 1 = the whole short side; (cx, cy) = the square's middle
+      let size = 0, edge = 0, box = 0, dpr = 1; // the stage in CSS pixels, the dimmed edge, the square
+
+      const stage = h('canvas', { class: 'f-crop-stage', tabindex: '0', 'aria-label': 'Your picture. Drag it or use the arrow keys to move it; + and − zoom.' });
+      const previews = [96, 36].map((s) => {
+        const c = h('canvas', { class: 'f-av', width: s * 2, height: s * 2 });
+        c.style.width = c.style.height = s + 'px';
+        return c;
+      });
+      const slider = h('input', { type: 'range', min: '1', max: String(MAX_ZOOM), step: '0.01', value: '1', 'aria-label': 'Zoom' });
+      const zoomOut = h('button', { class: 'f-tool', type: 'button', 'aria-label': 'Zoom out' }, '−');
+      const zoomIn = h('button', { class: 'f-tool', type: 'button', 'aria-label': 'Zoom in' }, '+');
+      const saveBtn = h('button', { class: 'btn btn-red', type: 'button' }, 'Use this square');
+      const cancelBtn = h('button', { class: 'btn', type: 'button' }, 'Cancel');
+      const dlg = h('dialog', { class: 'mod f-crop', 'aria-labelledby': 'f-crop-h' },
+        h('h2', { class: 'mh', id: 'f-crop-h' }, 'Crop your picture'),
+        h('div', { class: 'f-crop-body' },
+          h('div', { class: 'f-crop-main' },
+            stage,
+            h('div', { class: 'f-crop-zoom' }, zoomOut, slider, zoomIn)),
+          h('div', { class: 'f-crop-side' },
+            h('span', { class: 'f-label' }, 'How it looks'),
+            h('div', { class: 'f-crop-pv' }, previews))),
+        h('p', { class: 'small muted f-crop-hint' }, 'Drag the picture to place it in the square. Zoom with the slider, the mouse wheel or two fingers.'),
+        h('div', { class: 'f-row f-crop-btns' }, saveBtn, cancelBtn));
+
+      const scale = () => (box / short) * zoom; // CSS pixels per picture pixel
+      function clamp() {
+        const half = short / zoom / 2;
+        cx = Math.min(Math.max(cx, half), W - half);
+        cy = Math.min(Math.max(cy, half), H - half);
+      }
+      function square() {
+        const side = Math.min(short, short / zoom);
+        return {
+          x: Math.min(Math.max(cx - side / 2, 0), W - side),
+          y: Math.min(Math.max(cy - side / 2, 0), H - side),
+          w: side,
+          h: side,
+        };
+      }
+
+      let queued = false;
+      function draw() {
+        if (queued) return;
+        queued = true;
+        requestAnimationFrame(() => {
+          queued = false;
+          if (!size) return;
+          const ctx = stage.getContext('2d');
+          const s = scale();
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+          ctx.fillStyle = '#070708';
+          ctx.fillRect(0, 0, size, size);
+          ctx.imageSmoothingQuality = 'high';
+          ctx.drawImage(bmp, size / 2 - cx * s, size / 2 - cy * s, W * s, H * s);
+          // Dim everything outside the square, then outline it.
+          ctx.fillStyle = 'rgba(0, 0, 0, .62)';
+          ctx.beginPath();
+          ctx.rect(0, 0, size, size);
+          ctx.rect(edge, edge, box, box);
+          ctx.fill('evenodd');
+          ctx.strokeStyle = '#ece4d0';
+          ctx.lineWidth = 1;
+          ctx.strokeRect(edge - 0.5, edge - 0.5, box + 1, box + 1);
+          const r = square();
+          for (const c of previews) {
+            const pc = c.getContext('2d');
+            pc.imageSmoothingQuality = 'high';
+            pc.clearRect(0, 0, c.width, c.height);
+            pc.drawImage(bmp, r.x, r.y, r.w, r.h, 0, 0, c.width, c.height);
+          }
+        });
+      }
+
+      function layout() {
+        size = stage.clientWidth;
+        dpr = window.devicePixelRatio || 1;
+        stage.width = stage.height = Math.round(size * dpr);
+        edge = Math.round(size * 0.07);
+        box = size - 2 * edge;
+        draw();
+      }
+
+      // Zoom keeping the picture still under (px, py), a point on the screen (the middle if none).
+      function zoomTo(z, px, py) {
+        const r = stage.getBoundingClientRect();
+        const dx = px == null ? 0 : px - r.left - size / 2;
+        const dy = py == null ? 0 : py - r.top - size / 2;
+        const before = scale();
+        const ux = cx + dx / before, uy = cy + dy / before;
+        zoom = Math.min(MAX_ZOOM, Math.max(1, z));
+        cx = ux - dx / scale();
+        cy = uy - dy / scale();
+        clamp();
+        slider.value = String(zoom);
+        draw();
+      }
+      function move(dx, dy) { // CSS pixels, the way the picture moves
+        const s = scale();
+        cx -= dx / s;
+        cy -= dy / s;
+        clamp();
+        draw();
+      }
+
+      // Dragging with a mouse or a finger; two fingers pinch to zoom.
+      const pointers = new Map();
+      let pinch = null;
+      const spread = () => { const [a, b] = [...pointers.values()]; return Math.hypot(a.x - b.x, a.y - b.y) || 1; };
+      const middle = () => { const [a, b] = [...pointers.values()]; return { x: (a.x + b.x) / 2, y: (a.y + b.y) / 2 }; };
+      const startPinch = () => { pinch = pointers.size === 2 ? { d: spread(), zoom, ...middle() } : null; };
+      stage.addEventListener('pointerdown', (e) => {
+        if (e.button > 0) return;
+        e.preventDefault();
+        stage.focus({ preventScroll: true });
+        stage.setPointerCapture(e.pointerId);
+        pointers.set(e.pointerId, { x: e.clientX, y: e.clientY });
+        startPinch();
+        stage.classList.add('is-dragging');
+      });
+      stage.addEventListener('pointermove', (e) => {
+        const p = pointers.get(e.pointerId);
+        if (!p) return;
+        const dx = e.clientX - p.x, dy = e.clientY - p.y;
+        p.x = e.clientX;
+        p.y = e.clientY;
+        if (pointers.size === 1) { move(dx, dy); return; }
+        if (!pinch) return;
+        const m = middle();
+        move(m.x - pinch.x, m.y - pinch.y);
+        pinch.x = m.x;
+        pinch.y = m.y;
+        zoomTo(pinch.zoom * spread() / pinch.d, m.x, m.y);
+      });
+      const lift = (e) => {
+        if (!pointers.delete(e.pointerId)) return;
+        startPinch();
+        if (!pointers.size) stage.classList.remove('is-dragging');
+      };
+      stage.addEventListener('pointerup', lift);
+      stage.addEventListener('pointercancel', lift);
+      stage.addEventListener('wheel', (e) => {
+        e.preventDefault();
+        const dy = e.deltaMode === 1 ? e.deltaY * 33 : e.deltaMode === 2 ? e.deltaY * size : e.deltaY;
+        zoomTo(zoom * Math.exp(-dy * 0.0015), e.clientX, e.clientY);
+      }, { passive: false });
+      stage.addEventListener('keydown', (e) => {
+        const step = e.shiftKey ? 50 : 10;
+        const moves = { ArrowLeft: [-step, 0], ArrowRight: [step, 0], ArrowUp: [0, -step], ArrowDown: [0, step] };
+        if (moves[e.key]) move(...moves[e.key]);
+        else if (e.key === '+' || e.key === '=') zoomTo(zoom * 1.15);
+        else if (e.key === '-' || e.key === '_') zoomTo(zoom / 1.15);
+        else return;
+        e.preventDefault();
+      });
+      slider.addEventListener('input', () => zoomTo(Number(slider.value)));
+      zoomOut.addEventListener('click', () => zoomTo(zoom / 1.25));
+      zoomIn.addEventListener('click', () => zoomTo(zoom * 1.25));
+
+      let result = null;
+      saveBtn.addEventListener('click', () => { result = square(); dlg.close(); });
+      cancelBtn.addEventListener('click', () => dlg.close());
+      const watch = new ResizeObserver(layout);
+      dlg.addEventListener('close', () => {
+        watch.disconnect();
+        dlg.remove();
+        resolve(result);
+      });
+      document.body.append(dlg);
+      dlg.showModal();
+      stage.focus();
+      watch.observe(stage);
+      layout();
+    });
+  }
+
   // A picture for a post: GIFs go up as they are, so they keep moving; everything else is shrunk.
   async function postPicture(f) {
     if (f.type === 'image/gif') {
       if (f.size > GIF_MAX_BYTES) throw new Error('GIFs can be 4 MB at most.');
       return f;
     }
-    return shrinkPicture(f, { side: POST_PIC_SIDE, crop: false, maxBytes: POST_PIC_MAX_BYTES });
+    return shrinkPicture(f, { side: POST_PIC_SIDE, maxBytes: POST_PIC_MAX_BYTES });
   }
 
   /* ---------------- bot check (only if Turnstile is on in the API) ---------------- */
