@@ -76,7 +76,7 @@ things in as artists send them. The notes at the top of `artists.js` say what go
   `<li>` to `index.html`; and add the SLUG to `ARTIST_SLUGS` in the comments API
   (album repo, `comments-api/src/index.js`) and deploy it, or the comment wall won't load.
 - **The top menu** is written into each page's `index.html`, so a change to the menu on the
-  home page needs the same change in the 14 artist pages, `forum/index.html`,
+  home page needs the same change in the 15 artist pages, `forum/index.html`,
   `merch/index.html` and `merch/thanks/index.html`.
 
 ## Guestbook
