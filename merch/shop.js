@@ -38,8 +38,6 @@
     total: $('cart-total'),
     checkout: $('cart-checkout'),
     status: $('cart-status'),
-    link: $('cart-link'),
-    count: $('cart-count'),
     empty: $('shop-empty'),
   };
 
@@ -278,7 +276,6 @@
   function renderCart() {
     const count = cart.lines.reduce((n, l) => n + l.qty, 0);
     ui.box.hidden = !count;
-    ui.link.hidden = !count;
     if (!count) return;
 
     ui.lines.textContent = '';
@@ -327,7 +324,6 @@
     ui.total.textContent = q.error ? '—' : money(q.total);
     ui.checkout.disabled = !!q.error;
     showStatus(q.error || '', !!q.error);
-    ui.count.textContent = `${count} ${count === 1 ? 'thing' : 'things'}, ${money(q.subtotal)}`;
   }
 
   function showStatus(text, isError) {

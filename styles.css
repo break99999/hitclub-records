@@ -437,7 +437,6 @@ textarea { padding: 8px; line-height: 1.5; resize: vertical; min-height: 110px; 
 
 /* ---------- merch page (cards built by merch/shop.js) ---------- */
 .page-merch > .mod, .shop { flex: 1 1 100%; min-width: 0; }
-.shop-head .mh { font-size: 12px; }
 .shop {
   display: grid;
   grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
@@ -493,7 +492,6 @@ select {
 .it-status { font-size: 11px; color: var(--head); }
 .it-status:empty { display: none; }
 .it-status.is-error { color: var(--link); }
-.shop-cartlink { margin-top: 8px; font-weight: bold; }
 
 /* the cart */
 .cart-lines { margin: 0; padding: 0; list-style: none; }
