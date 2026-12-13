@@ -32,9 +32,7 @@ window.ARTISTS = [
     genre: 'Alternative rock / incelcore',
     members: '',
     since: '',
-    bio: `Healer is an Australian songwriter and, in the project's own words, a "Christian musical prodigy". The SoundCloud page opens with Jeremiah 29:11, and the music is alternative rock with roots in the incelcore scene.
-
-The newest single is "Mime" (2026). Earlier songs include "Girlfriend", "Embarrassing myself" and "I'm still incelcore", plus a cover of UhOhSlater's "Boyz n the Hood" with fellow Hitclub artist Sincerely Stacy.`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/5K79IEr75NmdmNXQfi0nvc',
@@ -56,9 +54,7 @@ The newest single is "Mime" (2026). Earlier songs include "Girlfriend", "Embarra
     genre: 'Emo / pop-punk',
     members: '',
     since: '',
-    bio: `h4rtbrkr is a singer-songwriter and producer from Los Angeles who calls himself an "internet rockstar". He makes fast, lo-fi emo and pop-punk with catchy hooks and blunt, confessional lyrics, and he started out at 15, recording in GarageBand on iOS.
-
-His 2021 single "I Hate You" took off on SoundCloud and has since passed 18 million plays on Spotify. He often works with Fried By Fluoride, and his newest album, lovesongs vol.1, came out in November 2026.`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/3vGd7nWqei0BrHqdSWLvj5',
@@ -80,9 +76,7 @@ His 2021 single "I Hate You" took off on SoundCloud and has since passed 18 mill
     genre: 'Alternative rock',
     members: '',
     since: '',
-    bio: `Untender, formerly known as Chickentender, is the self-described "King of the newgens", making alternative rock with "tender rhymes for untender times".
-
-The album Time's Up came out in 2026, followed by the single "Radium Tea" in October. The best-known song is "Hailey" with fellow Hitclub artist blehh, and Untender also appears on the compilation New World Order, Vol. 2.`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: 'https://untender.bandcamp.com/',
       spotify: 'https://open.spotify.com/artist/173vccLRM1AHbY64DM9hoi',
@@ -104,9 +98,7 @@ The album Time's Up came out in 2026, followed by the single "Radium Tea" in Oct
     genre: 'Incelcore',
     members: '',
     since: '',
-    bio: `Hermit of Babylon makes short, raw incelcore songs, most of them over in a minute and a half. The DUNGEONTAPE EP (September 2025) collects five of them, including "snowgirl gf", "i need you" and "iwannabesome1".
-
-On SoundCloud, the song "khhv" has picked up covers from other artists in the scene.`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/4595UIw2szNMFEoZqxraJe',
@@ -128,9 +120,7 @@ On SoundCloud, the song "khhv" has picked up covers from other artists in the sc
     genre: 'Alternative rock / pop-punk',
     members: '',
     since: '',
-    bio: `cosolus makes what the SoundCloud page calls "bad rock music": quick alternative rock and pop-punk songs, most of them about a minute long.
-
-The EP together alone vol.1 came out in 2026, and the newest single is "nvm u suck". cosolus has worked with fellow Hitclub artists h4rtbrkr ("i wish you knew") and GULP! ("iwantu2bemine"), and has covered several h4rtbrkr songs.`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/61TgjFfZGrro2nMlRssiyO',
@@ -174,9 +164,7 @@ The EP together alone vol.1 came out in 2026, and the newest single is "nvm u su
     genre: 'Alternative rock / incelcore',
     members: '',
     since: '',
-    bio: `GULP! is a songwriter born in Yokosuka, Japan, and now based in the United States, making alternative rock out of the incelcore scene.
-
-GULP!'s singles include collaborations with fellow Hitclub artists blehh ("one gulp two gulp red gulp blue gulp"), bleeder ("fell for it", with without a life) and cosolus ("iwantu2bemine"). The newest single is "badabadabadabado" (October 2026).`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/4jdQgbN98NfwQTuRJ7pUGX',
@@ -198,9 +186,7 @@ GULP!'s singles include collaborations with fellow Hitclub artists blehh ("one g
     genre: 'Alternative rock',
     members: '',
     since: '',
-    bio: `SOVLBIRD makes "rock music by the king of the world". The album SPLITTING THE ATOM came out in 2025, and the newest single, "Ignition", followed in August 2026.
-
-Other songs include "WORLD OF SHIT", "Back to Bed" and "gameboy", along with covers of Crustsox ("Bummer Life") and anhero ("DEJECTED").`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/2Qdk5Ga4X6Yoy0ZnHhrXVC',
@@ -244,9 +230,7 @@ Other songs include "WORLD OF SHIT", "Back to Bed" and "gameboy", along with cov
     genre: 'Alternative rock',
     members: '',
     since: '',
-    bio: `blehh makes short alternative rock songs, with more than 30,000 monthly listeners on Spotify and over a hundred tracks on SoundCloud. "im yours forever <3", "i wanna date her" and "i'm not the man i want to be" are among the most played.
-
-blehh also turns up on other Hitclub artists' songs: Untender's "Hailey" and GULP!'s "one gulp two gulp red gulp blue gulp".`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/7xK2BCzxnfGKyptekfh5yA',
@@ -294,9 +278,7 @@ Big fan of 2000's emo bands that suck or are completely different now`,
     genre: 'Alternative rock',
     members: '',
     since: '',
-    bio: `Slugcat writes alternative rock love songs: "please be my girlfriend", "she doesn't think of me" and "it's starting to hurt now" are among the best known.
-
-The self-titled album slugcat came out in 2025, followed in May 2026 by the single "i want to be in love with you".`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/4OblxbJeoOH1ozb8FJQiCE',
@@ -342,9 +324,7 @@ epic fail makes edm but does not know how to dance.`,
     genre: '',
     members: '',
     since: '',
-    bio: `"Im just here," says Dan Desolate's SoundCloud page, which holds a handful of songs and covers, among them "GAMER 4", "lag" and a cover of negative xp.
-
-Dan Desolate's song "Zero Degrees" appeared on the 2025 Christmas compilation november gave me hope, december gave me nothing.`,
+    bio: `internet rockstar`,
     links: {
       bandcamp: '',
       spotify: 'https://open.spotify.com/artist/097ErIpJSVWpA8dowUmmc0',
