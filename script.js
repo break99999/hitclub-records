@@ -192,6 +192,12 @@ const pad2 = (n) => String(n).padStart(2, '0');
           const kind = document.createElement('span');
           kind.className = 'mm-kind';
           kind.textContent = String(it.kind).trim();
+          if (it.preorder) {
+            const pre = document.createElement('span');
+            pre.className = 'mm-pre';
+            pre.textContent = 'Preorder';
+            kind.append(' · ', pre);
+          }
           text.append(kind);
         }
         const price = document.createElement('span');

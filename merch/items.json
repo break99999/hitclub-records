@@ -9,7 +9,8 @@
       "photos": ["hcr001-cd.jpg"],
       "about": "The compilation on CD: 14 artists, 14 tracks.",
       "sizes": [],
-      "ships": "",
+      "ships": "Preorder: ships in about 2 weeks",
+      "preorder": true,
       "from": "us",
       "soldOut": false
     },

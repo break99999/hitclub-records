@@ -161,6 +161,7 @@
 
     const bar = make('h2', 'mh', blank(item.kind) ? 'Merch' : item.kind);
     if (item.draft) bar.append(make('span', 'it-draft', 'Draft'));
+    else if (item.preorder) bar.append(' ', make('span', 'it-draft it-preorder', 'Preorder'));
     art.append(bar, photoBox(item));
 
     const body = make('div', 'it-body');
@@ -286,6 +287,7 @@
 
       const title = make('a', 'cl-name', name);
       title.href = '#' + item.id;
+      if (item.preorder) title.append(make('span', 'cl-pre', ' (preorder)'));
 
       const qty = make('div', 'cl-qty');
       qty.append(

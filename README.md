@@ -139,6 +139,7 @@ One entry per item in `items`, in the order they show:
 | `about` | a line or two. `\n\n` starts a new paragraph. |
 | `sizes` | e.g. `["S", "M", "L", "XL"]`; people pick one before adding it. `[]` for things without sizes. |
 | `ships` | shown as "Shipping: …" on the card, e.g. `"Made to order: ships in 5–10 days"` |
+| `preorder` | `true` puts a red "Preorder" tag on its card, on its line in the cart and in the home page's Merch box. Say when it ships in `ships`. Take it out once it's in stock. |
 | `from` | `"us"` or `"pod"`: who sends it out, which decides its shipping (below) |
 | `soldOut` | `true` greys out the button and takes it out of carts |
 | `draft` | `true` keeps it off the live page: it shows only on this computer, or with `?drafts` on the end of the address (https://hitclubrecords.com/merch/?drafts), and can't be bought on the live site. Take it out when the item is ready. |

@@ -493,6 +493,8 @@ textarea { padding: 8px; line-height: 1.5; resize: vertical; min-height: 110px; 
   letter-spacing: .08em;
   text-transform: uppercase;
 }
+.it-preorder { background: #fff; color: var(--red); font-weight: bold; }
+.cl-pre, .mm-pre { color: #ff5a5f; font-weight: bold; } /* --red is too dark for small text */
 .it-photo { padding: 12px; background: var(--black); border-bottom: 1px solid var(--line); }
 .it-big { width: 100%; aspect-ratio: 1 / 1; object-fit: cover; border: 1px solid #2f3036; }
 .it-thumbs { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
