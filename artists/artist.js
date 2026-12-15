@@ -77,8 +77,7 @@
       a.append(photo(artist, '', true));
       const text = make('span', 'aa-text');
       text.append(make('span', 'r-name', artist.name));
-      const facts = [artist.genre, artist.location].filter((v) => !blank(v)).map((v) => String(v).trim());
-      if (facts.length) text.append(make('span', 'aa-facts muted small', facts.join(' · ')));
+      if (!blank(artist.location)) text.append(make('span', 'aa-facts muted small', String(artist.location).trim()));
       a.append(text);
       const li = make('li');
       li.dataset.artist = artist.slug;
@@ -190,7 +189,6 @@
   }
   [
     ['Location', artist.location],
-    ['Genre', artist.genre],
     ['Members', artist.members],
     ['On Hitclub since', artist.since],
   ].forEach(([label, value]) => {
