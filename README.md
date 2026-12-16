@@ -116,7 +116,9 @@ details. Stripe's card fee (2.9% + 30¢ in the US) is the only cost.
 Two kinds of items, sent out differently:
 
 - **Things we ship ourselves** (`"from": "us"`: CDs, anything we have boxes of): pack it and
-  mail it to the address on the Stripe payment.
+  mail it to the address on the Stripe payment. There are two of us mailing CDs, one in the
+  US and one in Canada; each shipping region says which one sends its orders (`mailFrom`,
+  below), and so does each order (see "Orders").
 - **Print-on-demand** (`"from": "pod"`: shirts, hoodies): order it from Printful (or
   Printify) for that customer, and they print it and ship it straight to them (see
   "Sending out a shirt" below).
@@ -140,7 +142,7 @@ One entry per item in `items`, in the order they show:
 | `sizes` | e.g. `["S", "M", "L", "XL"]`; people pick one before adding it. `[]` for things without sizes. |
 | `ships` | shown as "Shipping: …" on the card, e.g. `"Made to order: ships in 5–10 days"` |
 | `preorder` | `true` puts a red "Preorder" tag on its card, on its line in the cart and in the home page's Merch box. Say when it ships in `ships`. Take it out once it's in stock. |
-| `from` | `"us"` or `"pod"`: who sends it out, which decides its shipping (below) |
+| `from` | `"us"` or `"pod"`: who sends it out, which decides its shipping (below). `"us"` things go out from the US or from Canada depending on where they're going. |
 | `soldOut` | `true` greys out the button and takes it out of carts |
 | `draft` | `true` keeps it off the live page: it shows only on this computer, or with `?drafts` on the end of the address (https://hitclubrecords.com/merch/?drafts), and can't be bought on the live site. Take it out when the item is ready. |
 
@@ -157,16 +159,23 @@ One entry per region:
 
 ```json
 {
-  "name": "the US",
-  "countries": ["US"],
+  "name": "the UK",
+  "countries": ["GB"],
+  "mailFrom": "CA",
   "rates": {
-    "us": { "first": 6, "extra": 1 },
-    "pod": { "first": 6, "extra": 2.5 }
+    "us": { "first": 9.5, "extra": 7.5 },
+    "pod": { "first": 5, "extra": 1.5 }
   }
 }
 ```
 
-- `name` is how it reads on Stripe: "Shipping to the US".
+- `name` is how it reads on Stripe: "Shipping to the UK".
+- `label` (optional) is the region's row on the Shipping & returns page when `name` wouldn't
+  read well there (two regions are named "your country" for Stripe).
+- `mailFrom`: where our own things (`"from": "us"`) going to this region are mailed from,
+  `"CA"` (Canada) or `"US"`. Leave it out for the US. Set the `"us"` rates to what that
+  mailer's post office charges. A region mailed from Canada may only list countries Canada
+  Post sends Small Packets to (see below).
 - `countries` are two-letter country codes (`"CA"` Canada, `"GB"` UK, `"DE"` Germany …). Only
   these show in the cart's "Ship to" list; a country in no region can't be picked.
 - `rates`: things from the same place go in one package. The first thing costs `first`, each
@@ -179,30 +188,49 @@ One entry per region:
 
 The regions now (December 2026), and where the numbers come from:
 
-| Region | CD first / extra | Shirt first / extra |
-|---|---|---|
-| the US | $6 / $1 | $6 / $2.50 |
-| Puerto Rico and Guam | $6 / $1 | $12.50 / $6 |
-| Canada | $19.50 / $7 | $9 / $2 |
-| the UK | $23.50 / $9 | $5 / $1.50 |
-| the EU (27 countries) | $26 / $10.50 | $5 / $1.50 |
-| Australia and New Zealand | $25 / $16.50 | $8 / $1.50 |
-| everywhere else ("your country") | $28 / $14 | $12.50 / $6 |
+| Region | CDs mailed from | CD first / extra | Shirt first / extra |
+|---|---|---|---|
+| the US | US | $6 / $1 | $6 / $2.50 |
+| Puerto Rico and Guam | US | $6 / $1 | $12.50 / $6 |
+| Canada | Canada | $6 / $1 | $9 / $2 |
+| the UK | Canada | $9.50 / $7.50 | $5 / $1.50 |
+| the EU (27 countries) | Canada | $11.50 / $9 | $5 / $1.50 |
+| Australia and New Zealand | Canada | $10.50 / $8.50 | $8 / $1.50 |
+| Libya, Palestine, Somalia, Pitcairn, Tokelau, Tuvalu, Wallis and Futuna ("your country") | US | $28 / $14 | $12.50 / $6 |
+| everywhere else ("your country") | Canada | $11.50 / $8.50 | $12.50 / $6 |
 
-- **CDs** abroad go by USPS **First-Class Package International Service**, the cheapest
-  way to mail a small package from the US. The rates above cover the post-office price
-  (USPS Notice 123, October 2026) for a package up to 8 oz (one CD in a mailer), and
-  `extra` covers going up to 16 oz. Pirate Ship's labels for it cost a little less. Within
-  the EU and "everywhere else" the price differs by country, so some pay a few dollars more
-  than it costs and a 2-CD order to a few countries (Cyprus, Romania, much of Africa) costs a
-  few dollars more than it brings in.
+- **CDs within the US** (and Puerto Rico, Guam): USPS Ground Advantage or Media Mail.
+- **CDs within Canada** go untracked as Canada Post oversized Lettermail, about C$4.29 for
+  one CD in a mailer (up to 200 g) and C$5.98 for two (up to 300 g), from postalcalculator.com
+  in December 2026 (Canada Post's parcel price list doesn't cover Lettermail); it has to be under 2 cm
+  thick and 500 g, so 4 or more CDs go as a Regular Parcel (about C$11–19 by distance) and
+  cost a little more than they bring in. Same $6 / $1 as in the US.
+- **CDs from Canada to other countries** go by Canada Post **Small Packet International –
+  Air**: untracked, but about half what USPS charges for its cheapest tracked international
+  service. Prices from Canada Post's Consumer Prices (effective September 7, 2026; the
+  Small Packet table dates from July 2, 2025): `first` is the highest price in the region
+  for up to 250 g (one CD in a mailer) and `first` + `extra` covers up to 500 g (two or
+  three CDs), changed to US dollars at C$1.40 per US$1 (the rate was about C$1.43 in
+  mid-December 2026, which leaves a little room if the Canadian dollar gets stronger) and
+  rounded up to the next 50¢. For 250 g Canada Post charges from C$12.81 to C$16.00
+  depending on the country, so nobody pays much more than it costs. If it gets much
+  stronger (below about C$1.35 per US$1), raise these.
+- **CDs from the US abroad** (only the seven places in their own region now) go by USPS
+  **First-Class Package International Service**: the post-office price (USPS Notice 123,
+  October 2026) for up to 8 oz, and `extra` covers going up to 16 oz.
+- **Why those seven go from the US:** Canada Post has suspended mail to Libya, Somalia and
+  the West Bank and Gaza (its service alerts, November 4, 2026), and it doesn't send Small
+  Packets to Pitcairn, Tokelau, Tuvalu or Wallis and Futuna (letters only). Its suspension
+  list changes; check https://www.canadapost-postescanada.ca/cpc/en/our-company/news-and-media/service-alerts.page
+  and move a country to the US-mailed region if Canada Post stops serving it.
 - **Shirts:** Printful's own rates for t-shirts (printful.com/shipping), rounded up. The US
   rate also covers Printful's $0.40 holiday surcharge.
-- Left out on purpose: countries USPS has stopped mailing to (Afghanistan, Bermuda, Bhutan,
-  Haiti, Kiribati, Seychelles, South Sudan, Sudan, Turkmenistan, Yemen; see
-  about.usps.com, International Service Alerts), Russia and Belarus (Printful doesn't ship
-  there), and Antarctica and uninhabited islands. If an order comes in for somewhere USPS or
-  Printful turns out not to reach, refund it in Stripe and take the country out.
+- Left out on purpose: countries USPS had stopped mailing to when the shop opened
+  (Afghanistan, Bermuda, Bhutan, Haiti, Kiribati, Seychelles, South Sudan, Sudan,
+  Turkmenistan, Yemen; see about.usps.com, International Service Alerts), Russia and
+  Belarus (Printful doesn't ship there), and Antarctica and uninhabited islands. If an order
+  comes in for somewhere the post or Printful turns out not to reach, refund it in Stripe
+  and take the country out.
 - Buyers abroad may be charged import tax or a handling fee by their country on delivery
   (the merch page says so). Printful may also add VAT or GST to its own bill for shirts sent
   to some countries, which comes out of what you make on them.
@@ -225,9 +253,12 @@ The regions now (December 2026), and where the numbers come from:
 ### Orders
 
 Each order shows up in the Stripe dashboard under **Payments**: the items with their sizes, the
-shipping address, and in the payment's details two notes, **ship_ourselves** (what to mail)
-and **print_on_demand** (what to order from Printful). The payment's description lists
-everything too.
+shipping address, and in the payment's details these notes: **mail_from_usa** or
+**mail_from_canada** (what to mail, and which of us mails it; orders from before
+December 16, 2026 say **ship_ourselves** instead) and **print_on_demand** (what to order from
+Printful). The payment's description lists everything too, and begins "Hitclub merch (mail
+from Canada)" or "Hitclub merch (mail from the US)" when there's a CD in it, so the payments
+list shows where each order goes without opening it.
 
 ### Setting up Stripe (once)
 
@@ -286,8 +317,17 @@ shipping rates so they cover what Printful charges for shipping.
 
 ### Shipping CDs ourselves
 
-USPS Media Mail is allowed for CDs and is the cheapest way to send them in the US (it's slow).
-Pirate Ship (free to use) sells discounted USPS labels you print at home.
+Send each order with a CD to whoever its note names: **mail_from_usa** to the US mailer,
+**mail_from_canada** to the Canada mailer, with the name, address and what's in it.
+
+**From the US:** USPS Media Mail is allowed for CDs and is the cheapest way to send them in
+the US (it's slow). Pirate Ship (free to use) sells discounted USPS labels you print at home.
+
+**From Canada:** within Canada, a CD in a padded mailer goes as oversized Lettermail with
+stamps (no tracking). Abroad, Small Packet International – Air, bought at a post office
+counter or on canadapost.ca, which fills in the customs declaration that anything with goods
+leaving Canada needs. Small Packet has no tracking, so "when we mail it" is the last news;
+the Shipping & returns page promises a new CD or a refund if one never turns up.
 
 ## Forum
 

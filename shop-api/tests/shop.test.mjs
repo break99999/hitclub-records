@@ -102,10 +102,28 @@ test('the Stripe session: line items, one shipping rate, address in that country
     },
   });
   assert.deepEqual(s.line_items[1].price_data.product_data, { name: 'Logo tee (T-shirt) — L', metadata: { item: 'tee', size: 'L' } });
-  assert.equal(s.metadata.ship_ourselves, '2× Test Comp (CD)');
+  assert.equal(s.metadata.mail_from_usa, '2× Test Comp (CD)');
+  assert.equal(s.metadata.mail_from_canada, undefined);
   assert.equal(s.metadata.print_on_demand, '1× Logo tee (T-shirt) — L');
-  assert.equal(s.payment_intent_data.description, 'Hitclub merch: 2× Test Comp (CD), 1× Logo tee (T-shirt) — L');
+  assert.equal(s.payment_intent_data.description, 'Hitclub merch (mail from the US): 2× Test Comp (CD), 1× Logo tee (T-shirt) — L');
   assert.equal(s.automatic_tax, undefined);
+});
+
+test('a region with mailFrom "CA" says the CDs mail from Canada', () => {
+  const priced = priceCart(CATALOG, { country: 'CA', items: [{ id: 'cd', size: '', qty: 2 }, { id: 'tape', size: '', qty: 1 }] });
+  assert.equal(priced.mailFrom, 'CA');
+  assert.equal(priced.shipping, 1500 + 300 + 300);
+  const s = sessionParams(priced, { siteUrl: 'https://hitclubrecords.com' });
+  assert.equal(s.metadata.mail_from_canada, '2× Test Comp (CD), 1× Tape (Cassette)');
+  assert.equal(s.metadata.mail_from_usa, undefined);
+  assert.equal(s.payment_intent_data.metadata.mail_from_canada, s.metadata.mail_from_canada);
+  assert.match(s.payment_intent_data.description, /^Hitclub merch \(mail from Canada\): 2× Test Comp/);
+});
+
+test('no mail-from note when nothing in the order is mailed by us', () => {
+  const s = sessionParams(priceCart(CATALOG, cart([{ id: 'tee', size: 'M', qty: 1 }])), { siteUrl: 'https://hitclubrecords.com' });
+  assert.deepEqual(Object.keys(s.metadata), ['print_on_demand']);
+  assert.equal(s.payment_intent_data.description, 'Hitclub merch: 1× Logo tee (T-shirt) — M');
 });
 
 test('no pictures for Stripe when the site is this computer; tax only when asked', () => {

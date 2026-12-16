@@ -43,6 +43,12 @@ test('every shipping country is one Stripe takes, and in one region only', () =>
       assert.ok(!seen.has(code), `"${code}" is in both ${seen.get(code)} and ${region.name}`);
       seen.set(code, region.name);
     }
+    if (region.mailFrom !== undefined) {
+      assert.ok(['US', 'CA'].includes(region.mailFrom), `${region.name}: mailFrom is "US" or "CA", not "${region.mailFrom}"`);
+    }
+    if (region.label !== undefined) {
+      assert.ok(typeof region.label === 'string' && region.label.trim(), `${region.name}: label should be some text`);
+    }
     for (const [from, rate] of Object.entries(region.rates || {})) {
       assert.ok(['us', 'pod'].includes(from), `${region.name}: rates are for "us" or "pod", not "${from}"`);
       for (const k of ['first', 'extra']) {

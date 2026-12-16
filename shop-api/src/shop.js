@@ -104,24 +104,33 @@ export function priceCart(catalog, cart, { allowDrafts = false } = {}) {
   }
 
   const subtotal = lines.reduce((sum, l) => sum + l.unit * l.qty, 0);
-  return { country, region, lines, subtotal, shipping, groups: [...groups.values()] };
+  // Where the things we mail ourselves go out from for this region: "US" or "CA".
+  const mailFrom = clean(region.mailFrom).toUpperCase() || 'US';
+  return { country, region, mailFrom, lines, subtotal, shipping, groups: [...groups.values()] };
 }
 
 const cut = (text, max) => (text.length > max ? text.slice(0, max - 1) + '…' : text);
 const listLines = (lines) => lines.map((l) => `${l.qty}× ${l.label}`).join(', ');
 
+// Who mails our own things, by the region's mailFrom.
+const MAILERS = { US: { key: 'mail_from_usa', name: 'the US' }, CA: { key: 'mail_from_canada', name: 'Canada' } };
+const mailer = (code) => MAILERS[code] || { key: `mail_from_${code.toLowerCase()}`, name: code };
+
 // What one group of the order is called in the dashboard's order notes.
-const GROUP_KEYS = { us: 'ship_ourselves', pod: 'print_on_demand' };
+const groupKey = (from, mailFrom) => (from === 'us' ? mailer(mailFrom).key : from === 'pod' ? 'print_on_demand' : `ship_${from}`);
 
 /* The Checkout Session to create on Stripe for a priced cart. */
 export function sessionParams(priced, { siteUrl, currency = 'usd', tax = false }) {
   const site = siteUrl.replace(/\/+$/, '');
   const pictures = site.startsWith('https://'); // Stripe can't load pictures from this computer
 
+  const mailFrom = priced.mailFrom || 'US';
   const metadata = {};
   for (const g of priced.groups) {
-    metadata[GROUP_KEYS[g.from] || `ship_${g.from}`] = cut(listLines(g.lines), 500);
+    metadata[groupKey(g.from, mailFrom)] = cut(listLines(g.lines), 500);
   }
+  // The payments list shows the description, so it says who mails it too.
+  const mailNote = priced.groups.some((g) => g.from === 'us') ? ` (mail from ${mailer(mailFrom).name})` : '';
 
   const params = {
     mode: 'payment',
@@ -149,7 +158,7 @@ export function sessionParams(priced, { siteUrl, currency = 'usd', tax = false }
       },
     ],
     payment_intent_data: {
-      description: cut(`Hitclub merch: ${listLines(priced.lines)}`, 1000),
+      description: cut(`Hitclub merch${mailNote}: ${listLines(priced.lines)}`, 1000),
       metadata,
     },
     metadata,

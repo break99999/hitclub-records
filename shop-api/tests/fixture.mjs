@@ -11,6 +11,6 @@ export const CATALOG = {
   ],
   shipping: [
     { name: 'the US', countries: ['US'], rates: { us: { first: 6, extra: 1 }, pod: { first: 6, extra: 2.5 } } },
-    { name: 'Canada', countries: ['CA'], rates: { us: { first: 15, extra: 3 } } },
+    { name: 'Canada', countries: ['CA'], mailFrom: 'CA', rates: { us: { first: 15, extra: 3 } } },
   ],
 };

@@ -47,16 +47,18 @@
     {
       "name": "Canada",
       "countries": ["CA"],
+      "mailFrom": "CA",
       "rates": {
-        "us": { "first": 19.5, "extra": 7 },
+        "us": { "first": 6, "extra": 1 },
         "pod": { "first": 9, "extra": 2 }
       }
     },
     {
       "name": "the UK",
       "countries": ["GB"],
+      "mailFrom": "CA",
       "rates": {
-        "us": { "first": 23.5, "extra": 9 },
+        "us": { "first": 9.5, "extra": 7.5 },
         "pod": { "first": 5, "extra": 1.5 }
       }
     },
@@ -66,21 +68,33 @@
         "AT", "BE", "BG", "CY", "CZ", "DE", "DK", "EE", "ES", "FI", "FR", "GR", "HR", "HU", "IE",
         "IT", "LT", "LU", "LV", "MT", "NL", "PL", "PT", "RO", "SE", "SI", "SK"
       ],
+      "mailFrom": "CA",
       "rates": {
-        "us": { "first": 26, "extra": 10.5 },
+        "us": { "first": 11.5, "extra": 9 },
         "pod": { "first": 5, "extra": 1.5 }
       }
     },
     {
       "name": "Australia and New Zealand",
       "countries": ["AU", "NZ"],
+      "mailFrom": "CA",
       "rates": {
-        "us": { "first": 25, "extra": 16.5 },
+        "us": { "first": 10.5, "extra": 8.5 },
         "pod": { "first": 8, "extra": 1.5 }
       }
     },
     {
       "name": "your country",
+      "label": "Libya, Palestine, Somalia, Pitcairn, Tokelau, Tuvalu, Wallis and Futuna",
+      "countries": ["LY", "PS", "SO", "PN", "TK", "TV", "WF"],
+      "rates": {
+        "us": { "first": 28, "extra": 14 },
+        "pod": { "first": 12.5, "extra": 6 }
+      }
+    },
+    {
+      "name": "your country",
+      "label": "Everywhere else",
       "countries": [
         "AC", "AD", "AE", "AG", "AI", "AL", "AM", "AO", "AR", "AW", "AX", "AZ", "BA", "BB", "BD",
         "BF", "BH", "BI", "BJ", "BL", "BN", "BO", "BQ", "BR", "BS", "BW", "BZ", "CD", "CF", "CG",
@@ -88,16 +102,16 @@
         "EG", "EH", "ER", "ET", "FJ", "FK", "FO", "GA", "GD", "GE", "GF", "GG", "GH", "GI", "GL",
         "GM", "GN", "GP", "GQ", "GT", "GW", "GY", "HK", "HN", "ID", "IL", "IM", "IN", "IQ", "IS",
         "JE", "JM", "JO", "JP", "KE", "KG", "KH", "KM", "KN", "KR", "KW", "KY", "KZ", "LA", "LB",
-        "LC", "LI", "LK", "LR", "LS", "LY", "MA", "MC", "MD", "ME", "MF", "MG", "MK", "ML", "MM",
-        "MN", "MO", "MQ", "MR", "MS", "MU", "MV", "MW", "MX", "MY", "MZ", "NA", "NC", "NE", "NG",
-        "NI", "NO", "NP", "NR", "NU", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PM", "PN", "PS",
-        "PY", "QA", "RE", "RS", "RW", "SA", "SB", "SG", "SH", "SJ", "SL", "SM", "SN", "SO", "SR",
-        "ST", "SV", "SX", "SZ", "TA", "TC", "TD", "TG", "TH", "TJ", "TK", "TL", "TN", "TO", "TR",
-        "TT", "TV", "TW", "TZ", "UA", "UG", "UY", "UZ", "VA", "VC", "VE", "VG", "VN", "VU", "WF",
-        "WS", "XK", "YT", "ZA", "ZM", "ZW"
+        "LC", "LI", "LK", "LR", "LS", "MA", "MC", "MD", "ME", "MF", "MG", "MK", "ML", "MM", "MN",
+        "MO", "MQ", "MR", "MS", "MU", "MV", "MW", "MX", "MY", "MZ", "NA", "NC", "NE", "NG", "NI",
+        "NO", "NP", "NR", "NU", "OM", "PA", "PE", "PF", "PG", "PH", "PK", "PM", "PY", "QA", "RE",
+        "RS", "RW", "SA", "SB", "SG", "SH", "SJ", "SL", "SM", "SN", "SR", "ST", "SV", "SX", "SZ",
+        "TA", "TC", "TD", "TG", "TH", "TJ", "TL", "TN", "TO", "TR", "TT", "TW", "TZ", "UA", "UG",
+        "UY", "UZ", "VA", "VC", "VE", "VG", "VN", "VU", "WS", "XK", "YT", "ZA", "ZM", "ZW"
       ],
+      "mailFrom": "CA",
       "rates": {
-        "us": { "first": 28, "extra": 14 },
+        "us": { "first": 11.5, "extra": 8.5 },
         "pod": { "first": 12.5, "extra": 6 }
       }
     }
