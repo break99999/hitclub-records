@@ -22,6 +22,14 @@
       "photos": ["logo-tee.jpg"],
       "about": "The Hitclub Records logo in white on a black tee.\n\nBella + Canvas 4810GD | Unisex Heavyweight Garment Dye Tee",
       "sizes": ["S", "M", "L", "XL", "2XL"],
+      "sizeChart": {
+        "rows": [
+          { "name": "Width", "in": { "S": 19.75, "M": 20.75, "L": 22.75, "XL": 24.75, "2XL": 26.75 } },
+          { "name": "Length", "in": { "S": 27.75, "M": 28.75, "L": 29.75, "XL": 30.75, "2XL": 31.75 } },
+          { "name": "Fits chest", "in": { "S": [34, 37], "M": [38, 41], "L": [42, 45], "XL": [46, 49], "2XL": [50, 53] } }
+        ],
+        "note": "Width is armpit to armpit with the shirt laid flat; length is from the top of the shoulder to the hem. Relaxed fit. Each shirt can be up to 2 in (5 cm) off."
+      },
       "ships": "Made to order",
       "from": "pod",
       "soldOut": false

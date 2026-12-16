@@ -529,6 +529,30 @@ select {
 }
 .it-buy { margin-top: auto; padding-top: 4px; display: flex; flex-direction: column; gap: 6px; }
 .it-size-label { font-size: 11px; color: var(--muted); }
+.it-size-head { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; }
+.it-chart-btn { font-size: 11px; }
+.it-chart-btn[aria-expanded="true"] { color: var(--head); }
+.it-chart { padding: 8px 10px; border: 1px solid var(--line-soft); background: var(--well); font-size: 11px; }
+.it-units { display: flex; justify-content: flex-end; margin-bottom: 4px; }
+.it-unit {
+  padding: 1px 8px;
+  border: 1px solid var(--line);
+  background: var(--tile);
+  color: var(--muted);
+  font-size: 10px;
+  cursor: pointer;
+}
+.it-unit + .it-unit { border-left: 0; }
+.it-unit:hover { color: #fff; }
+.it-unit[aria-pressed="true"] { background: var(--red-dark); color: #fff; }
+.it-chart-table { width: 100%; border-collapse: collapse; }
+.it-chart-table th, .it-chart-table td { padding: 3px 6px; border-bottom: 1px solid var(--line-soft); text-align: center; white-space: nowrap; }
+.it-chart-table thead th { color: var(--muted); font-weight: normal; }
+.it-chart-table tbody th { text-align: left; }
+.it-chart-table tbody th, .it-chart-table td { color: var(--head); }
+.it-chart-table tbody tr:last-child > * { border-bottom: 0; }
+.it-chart-table tr.is-picked > * { background: rgba(200, 36, 43, .22); color: #fff; }
+.it-chart-note { margin-top: 6px; color: var(--muted); font-size: 10px; line-height: 1.5; }
 .it-status { font-size: 11px; color: var(--head); }
 .it-status:empty { display: none; }
 .it-status.is-error { color: var(--link); }

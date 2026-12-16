@@ -140,6 +140,7 @@ One entry per item in `items`, in the order they show:
 | `photos` | file names in `assets/merch/`, square JPGs (800×800 is plenty). The first is the big one and the one Stripe shows. |
 | `about` | a line or two. `\n\n` starts a new paragraph. |
 | `sizes` | e.g. `["S", "M", "L", "XL"]`; people pick one before adding it. `[]` for things without sizes. |
+| `sizeChart` | optional, for things with sizes: a "Size chart" link next to the size menu opens a small table (inches, with a switch to cm). `rows` is a list of `{ "name": "Width", "in": { "S": 19.75, … } }`, the measurement in inches for each size (`[34, 37]` for a range like "Fits chest"); `note` is a line under it. Take the numbers from the blank's size guide in Printful. |
 | `ships` | shown as "Shipping: …" on the card, e.g. `"Made to order: ships in 5–10 days"` |
 | `preorder` | `true` puts a red "Preorder" tag on its card, on its line in the cart and in the home page's Merch box. Say when it ships in `ships`. Take it out once it's in stock. |
 | `from` | `"us"` or `"pod"`: who sends it out, which decides its shipping (below). `"us"` things go out from the US or from Canada depending on where they're going. |

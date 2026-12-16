@@ -26,6 +26,22 @@ test('every item has what the page and checkout need', () => {
     assert.ok(item.price >= 0 && Math.round(item.price * 100) === item.price * 100, `"${item.id}": price ${item.price}`);
     assert.ok(['us', 'pod'].includes(item.from), `"${item.id}": from is "us" or "pod"`);
     assert.ok(Array.isArray(item.sizes), `"${item.id}": sizes is a list ([] for none)`);
+    if (item.sizeChart !== undefined) {
+      const rows = item.sizeChart.rows;
+      assert.ok(Array.isArray(rows) && rows.length, `"${item.id}": sizeChart needs a list of rows`);
+      for (const row of rows) {
+        assert.ok(String(row.name || '').trim(), `"${item.id}": every sizeChart row needs a name`);
+        for (const [size, value] of Object.entries(row.in || {})) {
+          assert.ok(item.sizes.includes(size), `"${item.id}": sizeChart ${row.name} has "${size}", which isn't in sizes`);
+          const numbers = Array.isArray(value) ? value : [value];
+          assert.ok(numbers.length && numbers.every((n) => typeof n === 'number' && n > 0),
+            `"${item.id}": sizeChart ${row.name} ${size} should be inches, like 20.75 or [38, 41]`);
+        }
+        for (const size of item.sizes) {
+          assert.ok(size in (row.in || {}), `"${item.id}": sizeChart ${row.name} has nothing for ${size}`);
+        }
+      }
+    }
     assert.ok(Array.isArray(item.photos), `"${item.id}": photos is a list`);
     for (const photo of item.photos) {
       assert.doesNotThrow(() => readFileSync(new URL(`../../assets/merch/${photo}`, import.meta.url)),

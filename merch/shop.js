@@ -105,6 +105,98 @@
     return box;
   }
 
+  /* ---------------- size charts (sizeChart in items.json) ---------------- */
+
+  let unit = 'in'; // inches or centimeters, the same for every chart on the page
+  const redraws = [];
+
+  const FRACTIONS = { 0.25: '¼', 0.5: '½', 0.75: '¾' };
+  function inches(n) {
+    const whole = Math.floor(n);
+    const frac = FRACTIONS[Math.round((n - whole) * 4) / 4];
+    return frac ? (whole || '') + frac : String(Math.round(n));
+  }
+
+  // 19.75 → "19¾" or "50"; [34, 37] → "34–37" or "86–94".
+  function measure(value) {
+    const one = (n) => {
+      if (typeof n !== 'number' || !isFinite(n) || n <= 0) return null;
+      return unit === 'cm' ? String(Math.round(n * 2.54)) : inches(n);
+    };
+    const parts = (Array.isArray(value) ? value : [value]).map(one);
+    return parts.length && !parts.includes(null) ? parts.join('–') : '—';
+  }
+
+  function sizeChart(item, sizes) {
+    const c = item.sizeChart;
+    const rows = c && Array.isArray(c.rows)
+      ? c.rows.filter((r) => r && !blank(r.name) && r.in && typeof r.in === 'object')
+      : [];
+    if (!rows.length) return null;
+
+    const panel = make('div', 'it-chart');
+    panel.id = 'chart-' + item.id;
+    panel.hidden = true;
+
+    const units = make('div', 'it-units');
+    units.setAttribute('role', 'group');
+    units.setAttribute('aria-label', 'Units');
+    const unitButtons = [['in', 'Inches'], ['cm', 'Centimeters']].map(([u, name]) => {
+      const b = make('button', 'it-unit', u);
+      b.type = 'button';
+      b.setAttribute('aria-label', name);
+      b.addEventListener('click', () => {
+        unit = u;
+        redraws.forEach((redraw) => redraw());
+      });
+      return b;
+    });
+    units.append(...unitButtons);
+
+    const table = make('table', 'it-chart-table');
+    table.append(make('caption', 'visually-hidden', 'Size chart for ' + item.name));
+    const headRow = make('tr');
+    ['Size', ...rows.map((r) => String(r.name).trim())].forEach((name) => {
+      const th = make('th', null, name);
+      th.scope = 'col';
+      headRow.append(th);
+    });
+    const thead = make('thead');
+    thead.append(headRow);
+
+    const tbody = make('tbody');
+    const cells = [];
+    sizes.forEach((size) => {
+      const tr = make('tr');
+      tr.dataset.size = size;
+      const th = make('th', null, size);
+      th.scope = 'row';
+      tr.append(th);
+      rows.forEach((r) => {
+        const td = make('td');
+        cells.push({ td, value: r.in[size] });
+        tr.append(td);
+      });
+      tbody.append(tr);
+    });
+    table.append(thead, tbody);
+    panel.append(units, table);
+    if (!blank(c.note)) panel.append(make('p', 'it-chart-note', String(c.note).trim()));
+
+    const redraw = () => {
+      cells.forEach(({ td, value }) => { td.textContent = measure(value); });
+      unitButtons.forEach((b) => b.setAttribute('aria-pressed', String(b.textContent === unit)));
+    };
+    redraws.push(redraw);
+    redraw();
+
+    // Mark the size picked in the menu.
+    const pick = (size) => {
+      tbody.querySelectorAll('tr').forEach((tr) => tr.classList.toggle('is-picked', tr.dataset.size === size));
+    };
+    return { panel, pick };
+  }
+
   function buyBox(item) {
     const box = make('div', 'it-buy');
     if (!forSale(item)) {
@@ -117,14 +209,33 @@
 
     const sizes = sizesOf(item);
     let select = null;
+    let chart = null;
     if (sizes.length) {
+      const head = make('div', 'it-size-head');
       const label = make('label', 'it-size-label', 'Size');
       label.htmlFor = 'size-' + item.id;
+      head.append(label);
       select = make('select', 'it-size');
       select.id = 'size-' + item.id;
       select.append(new Option('Pick a size', ''));
       sizes.forEach((s) => select.append(new Option(s, s)));
-      box.append(label, select);
+
+      // The size chart stays folded away behind a link on the label's line.
+      chart = sizeChart(item, sizes);
+      if (chart) {
+        const toggle = make('button', 'gb-link it-chart-btn', 'Size chart');
+        toggle.type = 'button';
+        toggle.setAttribute('aria-expanded', 'false');
+        toggle.setAttribute('aria-controls', chart.panel.id);
+        toggle.addEventListener('click', () => {
+          const open = chart.panel.hidden;
+          chart.panel.hidden = !open;
+          toggle.setAttribute('aria-expanded', String(open));
+        });
+        head.append(toggle);
+      }
+      box.append(head, select);
+      if (chart) box.append(chart.panel);
     }
 
     const add = make('button', 'btn btn-red', 'Add to cart');
@@ -150,7 +261,12 @@
         status.append('Added to your cart. ', see);
       }
     });
-    if (select) select.addEventListener('change', () => { status.textContent = ''; });
+    if (select) {
+      select.addEventListener('change', () => {
+        status.textContent = '';
+        if (chart) chart.pick(select.value);
+      });
+    }
     box.append(add, status);
     return box;
   }
