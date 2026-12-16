@@ -3,7 +3,7 @@
   "items": [
     {
       "id": "hcr001-cd",
-      "name": "How the Hitclub Stole Christmas",
+      "name": "How the Hitclub Stole Christmas CD",
       "kind": "CD",
       "price": 10,
       "photos": ["hcr001-cd.jpg"],
@@ -20,7 +20,7 @@
       "kind": "T-shirt",
       "price": 25,
       "photos": ["logo-tee.jpg"],
-      "about": "The Hitclub Records logo in white on a black tee.",
+      "about": "The Hitclub Records logo in white on a black tee.\n\nBella + Canvas 4810GD | Unisex Heavyweight Garment Dye Tee",
       "sizes": ["S", "M", "L", "XL", "2XL"],
       "ships": "Made to order",
       "from": "pod",
