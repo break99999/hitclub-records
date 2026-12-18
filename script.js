@@ -1,23 +1,24 @@
 /* Hitclub Records */
 
 // HCR001's tracklist, the same as on the album site (spelling and capitals exactly
-// as the artists want them). Put an audio address in src to make a track play,
-// e.g. 'https://howthehitclubstolechristmas.com/audio/01.mp3'.
+// as the artists want them). `src` is each track's 15-second preview, served
+// from the album site's audio/ folder; leave it '' and the track shows "no preview yet".
+const PREVIEWS = 'https://howthehitclubstolechristmas.com/audio/';
 const TRACKS = [
-  { title: 'it’s a wonderful life',                    artist: 'Healer',            src: '' },
-  { title: 'it’s christmas!',                          artist: 'h4rtbrkr',          src: '' },
-  { title: 'Bury Me Alive in Coal',                    artist: 'Untender',          src: '' },
-  { title: 'snowday!',                                 artist: 'Hermit of Babylon', src: '' },
-  { title: 'this december',                            artist: 'cosolus',           src: '' },
-  { title: 'christmas party',                          artist: 'bleeder',           src: '' },
-  { title: 'your cold heart',                          artist: 'GULP!',             src: '' },
-  { title: 'Blood on the Snow',                        artist: 'SOVLBIRD',          src: '' },
-  { title: 'eyes wide shut',                           artist: 'a clean break',     src: '' },
-  { title: 'i’m painting my walls blehh for christmas', artist: 'blehh',             src: '' },
-  { title: 'gay love song.wav',                        artist: 'mil3karton',        src: '' },
-  { title: 'Healer Hit His Head',                      artist: 'Slugcat',           src: '' },
-  { title: 'Frostbiter',                               artist: 'epic fail',         src: '' },
-  { title: 'christmas',                                artist: 'Dan Desolate',      src: '' },
+  { title: 'it’s a wonderful life',                    artist: 'Healer',            src: PREVIEWS + '01-healer.mp3' },
+  { title: 'it’s christmas!',                          artist: 'h4rtbrkr',          src: PREVIEWS + '02-h4rtbrkr.mp3' },
+  { title: 'Bury Me Alive in Coal',                    artist: 'Untender',          src: PREVIEWS + '03-untender.mp3' },
+  { title: 'snowday!',                                 artist: 'Hermit of Babylon', src: PREVIEWS + '04-hermit-of-babylon.mp3' },
+  { title: 'this december',                            artist: 'cosolus',           src: PREVIEWS + '05-cosolus.mp3' },
+  { title: 'christmas party',                          artist: 'bleeder',           src: PREVIEWS + '06-bleeder.mp3' },
+  { title: 'your cold heart',                          artist: 'GULP!',             src: PREVIEWS + '07-gulp.mp3' },
+  { title: 'Blood on the Snow',                        artist: 'SOVLBIRD',          src: PREVIEWS + '08-sovlbird.mp3' },
+  { title: 'eyes wide shut',                           artist: 'a clean break',     src: PREVIEWS + '09-a-clean-break.mp3' },
+  { title: 'i’m painting my walls blehh for christmas', artist: 'blehh',             src: PREVIEWS + '10-blehh.mp3' },
+  { title: 'gay love song.wav',                        artist: 'mil3karton',        src: PREVIEWS + '11-mil3karton.mp3' },
+  { title: 'Healer Hit His Head',                      artist: 'Slugcat',           src: PREVIEWS + '12-slugcat.mp3' },
+  { title: 'Frostbiter',                               artist: 'epic fail',         src: PREVIEWS + '13-epic-fail.mp3' },
+  { title: 'christmas',                                artist: 'Dan Desolate',      src: PREVIEWS + '14-dan-desolate.mp3' },
 ];
 
 // Release: midnight at the start of December 18 in New York (EST, UTC-5),

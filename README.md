@@ -50,8 +50,8 @@ in the album site's README.
 - **"Last updated":** the date under the label name in `index.html`.
 - **Artist details and photos:** fill in that artist's entry in `artists/artists.js`
   (see "Artist pages" below).
-- **Audio:** put each track's address in `src` in `TRACKS` in `script.js`. Until then
-  the play button says "No preview yet".
+- **Audio:** each track's `src` in `TRACKS` in `script.js` is its 15-second preview,
+  served from the album site's `audio/` folder. A track left at `''` says "No preview yet".
 - **After December 18:** at midnight EST (`RELEASE` in `script.js`, the same moment for every visitor) the countdown hides itself and the release line says "Out now". Add `?outnow` to the address to see that early.
 
 ## Artist pages
