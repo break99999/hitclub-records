@@ -52,7 +52,7 @@ in the album site's README.
   (see "Artist pages" below).
 - **Audio:** put each track's address in `src` in `TRACKS` in `script.js`. Until then
   the play button says "No preview yet".
-- **After December 18:** the countdown hides itself and the release line says "Out now".
+- **After December 18:** at midnight EST (`RELEASE` in `script.js`, the same moment for every visitor) the countdown hides itself and the release line says "Out now". Add `?outnow` to the address to see that early.
 
 ## Artist pages
 

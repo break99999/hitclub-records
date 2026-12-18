@@ -20,8 +20,12 @@ const TRACKS = [
   { title: 'christmas',                                artist: 'Dan Desolate',      src: '' },
 ];
 
-// Midnight at the start of release day, in the visitor's own time zone.
-const RELEASE = new Date(2026, 11, 18, 0, 0, 0);
+// Release: midnight at the start of December 18 in New York (EST, UTC-5),
+// the same moment for every visitor. The album site uses the same moment.
+const RELEASE = new Date('2026-12-18T00:00:00-05:00');
+// Add ?outnow to the address to see the page as it will look after release.
+const PREVIEW_OUT = new URLSearchParams(location.search).has('outnow');
+const isOut = () => PREVIEW_OUT || Date.now() >= RELEASE;
 
 // How many tracks the player shows before "All 14 tracks".
 const SHOWN = 5;
@@ -86,7 +90,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
   }
 
   function noPreview() {
-    flash(Date.now() < RELEASE ? 'No preview yet. Out 12.18.' : 'No preview for this one yet.');
+    flash(!isOut() ? 'No preview yet. Out 12.18.' : 'No preview for this one yet.');
   }
 
   function play() {
@@ -127,7 +131,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
 
   function update() {
     const ms = RELEASE - Date.now();
-    if (ms <= 0) {
+    if (isOut()) {
       box.hidden = true;
       when.textContent = 'Out now.';
       return false;
