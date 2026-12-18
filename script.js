@@ -124,7 +124,15 @@ const pad2 = (n) => String(n).padStart(2, '0');
   select(0, false);
 })();
 
-/* ---------------- release countdown ---------------- */
+/* ---------------- release switch + countdown ---------------- */
+// At release (midnight EST) the page swaps in its "out now" bits from index.html:
+//   data-after="…"   the element's text after release
+//   data-after-only  hidden before release, shown after (like the "out now" news post)
+function applyRelease() {
+  document.querySelectorAll('[data-after]').forEach((el) => { el.textContent = el.dataset.after; });
+  document.querySelectorAll('[data-after-only]').forEach((el) => { el.hidden = false; });
+}
+
 (function countdown() {
   const box = $('rel-count');
   const when = $('rel-when');
@@ -135,6 +143,7 @@ const pad2 = (n) => String(n).padStart(2, '0');
     if (isOut()) {
       box.hidden = true;
       when.textContent = 'Out now.';
+      applyRelease();
       return false;
     }
     const days = Math.ceil(ms / 86400000);
@@ -146,9 +155,12 @@ const pad2 = (n) => String(n).padStart(2, '0');
     return true;
   }
 
-  // Re-check every minute so a page left open rolls over on its own.
+  // Re-check every minute so a page left open rolls over on its own,
+  // and once more right at release so it doesn't lag by up to a minute.
   if (update()) {
     const t = setInterval(() => { if (!update()) clearInterval(t); }, 60000);
+    const ms = RELEASE - Date.now();
+    if (ms < 86400000) setTimeout(update, ms + 50);
   }
 })();
 

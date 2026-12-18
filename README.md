@@ -52,7 +52,7 @@ in the album site's README.
   (see "Artist pages" below).
 - **Audio:** each track's `src` in `TRACKS` in `script.js` is its 15-second preview,
   served from the album site's `audio/` folder. A track left at `''` says "No preview yet".
-- **After December 18:** at midnight EST (`RELEASE` in `script.js`, the same moment for every visitor) the countdown hides itself and the release line says "Out now". Add `?outnow` to the address to see that early.
+- **After December 18:** at midnight EST (`RELEASE` in `script.js`, the same moment for every visitor) the countdown hides itself, the release line says "Out now", the "is out" news post appears and "Last updated" turns to 12.18.2026 (the after-release text is in `index.html` as `data-after="…"`; `data-after-only` elements stay hidden until then). Add `?outnow` to the address to see that early.
 
 ## Artist pages
 
