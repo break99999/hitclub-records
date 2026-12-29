@@ -4,6 +4,7 @@ import { test } from 'node:test';
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
 import { priceCart } from '../src/shop.js';
+import { variantId } from '../src/printful.js';
 import { STRIPE_COUNTRIES } from './stripe-countries.mjs';
 
 const file = new URL('../../merch/items.json', import.meta.url);
@@ -40,6 +41,12 @@ test('every item has what the page and checkout need', () => {
         for (const size of item.sizes) {
           assert.ok(size in (row.in || {}), `"${item.id}": sizeChart ${row.name} has nothing for ${size}`);
         }
+      }
+    }
+    if (item.printful !== undefined) {
+      assert.equal(item.from, 'pod', `"${item.id}": printful is only for "pod" items`);
+      for (const size of item.sizes.length ? item.sizes : ['']) {
+        assert.ok(variantId(item, size), `"${item.id}": printful needs a variant ID (a number)${size && ` for ${size}`}`);
       }
     }
     assert.ok(Array.isArray(item.photos), `"${item.id}": photos is a list`);

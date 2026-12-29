@@ -32,6 +32,7 @@
       },
       "ships": "Made to order",
       "from": "pod",
+      "printful": { "S": 5735700265, "M": 5735700266, "L": 5735700267, "XL": 5735700268, "2XL": 5735700269 },
       "soldOut": false
     }
   ],

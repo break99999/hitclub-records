@@ -6,6 +6,7 @@
   "scripts": {
     "dev": "wrangler dev --port 8790",
     "deploy": "wrangler deploy",
+    "printful-variants": "node --env-file-if-exists=.dev.vars scripts/printful-variants.mjs",
     "test": "node --test --test-concurrency=1 \"tests/*.test.mjs\""
   },
   "devDependencies": {

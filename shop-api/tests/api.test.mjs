@@ -1,12 +1,13 @@
 // The shop API as a running Worker (`wrangler dev` on port 8791), with a stand-in for
-// both the site (items.json) and Stripe on port 8798, so no real Stripe key is needed
-// and nothing reaches Stripe. Run with `npm test` in shop-api/.
+// the site (items.json), Stripe and Printful on port 8798, so no real keys are needed
+// and nothing reaches Stripe or Printful. Run with `npm test` in shop-api/.
 import { test, before, after } from 'node:test';
 import assert from 'node:assert/strict';
 import { createServer } from 'node:http';
 import { spawn, spawnSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
-import { CATALOG } from './fixture.mjs';
+import { createHmac } from 'node:crypto';
+import { CATALOG, paidSession } from './fixture.mjs';
 
 const API_DIR = fileURLToPath(new URL('..', import.meta.url));
 const PORT = 8791;
@@ -16,6 +17,10 @@ const ORIGIN = 'http://localhost:8095';
 
 const calls = []; // what the Worker sent to the stand-in Stripe
 let stripeFails = false;
+const WEBHOOK_SECRET = 'whsec_standin';
+const drafts = new Map(); // orders the stand-in Printful holds, by external_id
+const printfulCalls = [];
+let printfulDown = false;
 
 const standin = createServer((req, res) => {
   if (req.method === 'GET' && req.url === '/merch/items.json') {
@@ -32,6 +37,20 @@ const standin = createServer((req, res) => {
       res.end(JSON.stringify(stripeFails
         ? { error: { type: 'invalid_request_error', message: 'Made-up failure' } }
         : { id: 'cs_test_123', url: 'https://checkout.stripe.com/c/pay/cs_test_123' }));
+    });
+    return;
+  }
+  if (req.url.startsWith('/orders')) {
+    let body = '';
+    req.on('data', (d) => { body += d; });
+    req.on('end', () => {
+      printfulCalls.push({ method: req.method, url: req.url, auth: req.headers.authorization });
+      const answer = (code, data) => { res.writeHead(code, { 'Content-Type': 'application/json' }); res.end(JSON.stringify(data)); };
+      if (printfulDown) return answer(500, { error: { message: 'Made-up outage' } });
+      if (req.method === 'GET') return answer(drafts.has(decodeURIComponent(req.url.split('@')[1])) ? 200 : 404, {});
+      const order = JSON.parse(body);
+      drafts.set(order.external_id, order);
+      return answer(200, { result: { status: 'draft' } });
     });
     return;
   }
@@ -56,6 +75,9 @@ before(async () => {
     SITE_URL: `http://localhost:${STANDIN}`,
     STRIPE_API: `http://localhost:${STANDIN}`,
     STRIPE_SECRET_KEY: 'sk_test_standin',
+    STRIPE_WEBHOOK_SECRET: WEBHOOK_SECRET,
+    PRINTFUL_API: `http://localhost:${STANDIN}`,
+    PRINTFUL_TOKEN: 'printful_standin',
     ALLOWED_ORIGINS: ORIGIN,
     ALLOW_DRAFTS: 'false',
     SHOW_ERRORS: 'false',
@@ -166,4 +188,52 @@ test('when Stripe refuses, the buyer gets a plain message', async () => {
 test('other addresses and methods are not found', async () => {
   assert.equal((await fetch(API + '/nope')).status, 404);
   assert.equal((await fetch(API + '/checkout')).status, 404);
+});
+
+// Send the Worker a message the way Stripe does.
+function stripeSays(session, { type = 'checkout.session.completed', secret = WEBHOOK_SECRET } = {}) {
+  const body = JSON.stringify({ type, data: { object: session } });
+  const t = Math.floor(Date.now() / 1000);
+  const v1 = createHmac('sha256', secret).update(`${t}.${body}`).digest('hex');
+  return fetch(API + '/stripe-webhook', { method: 'POST', headers: { 'Stripe-Signature': `t=${t},v1=${v1}` }, body });
+}
+const freshPrintful = () => { drafts.clear(); printfulCalls.length = 0; };
+
+test('a paid shirt order becomes one Printful draft, never confirmed, even when Stripe repeats itself', async () => {
+  freshPrintful();
+  const first = await stripeSays(paidSession());
+  assert.equal(first.status, 200);
+  assert.deepEqual(await first.json(), { draft: 'created' });
+  assert.deepEqual(await (await stripeSays(paidSession())).json(), { draft: 'already there' });
+
+  assert.equal(drafts.size, 1);
+  assert.deepEqual([...drafts.values()][0].items, [{ sync_variant_id: 102, quantity: 2 }]);
+  const posts = printfulCalls.filter((c) => c.method === 'POST');
+  assert.deepEqual(posts.map((c) => c.url), ['/orders?confirm=false']);
+  assert.ok(printfulCalls.every((c) => c.auth === 'Bearer printful_standin' && !/confirm(?!=false)/.test(c.url)));
+});
+
+test('forged messages, unpaid checkouts, CD-only orders and other events never reach Printful', async () => {
+  freshPrintful();
+  assert.equal((await stripeSays(paidSession(), { secret: 'whsec_wrong' })).status, 400);
+  assert.equal((await fetch(API + '/stripe-webhook', { method: 'POST', body: '{}' })).status, 400);
+  const cdOnly = { ...paidSession(), metadata: { mail_from_usa: '1× Test Comp (CD)' } };
+  for (const res of [
+    await stripeSays({ ...paidSession(), payment_status: 'unpaid' }),
+    await stripeSays(cdOnly),
+    await stripeSays(paidSession(), { type: 'checkout.session.expired' }),
+  ]) assert.equal(res.status, 200);
+  assert.equal(printfulCalls.length, 0);
+});
+
+test('when Printful is down Stripe is told to try again, and the retry works', async () => {
+  freshPrintful();
+  printfulDown = true;
+  try {
+    assert.equal((await stripeSays(paidSession())).status, 500);
+  } finally {
+    printfulDown = false;
+  }
+  assert.equal(drafts.size, 0);
+  assert.deepEqual(await (await stripeSays(paidSession(), { type: 'checkout.session.async_payment_succeeded' })).json(), { draft: 'created' });
 });

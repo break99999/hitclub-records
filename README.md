@@ -121,7 +121,7 @@ Two kinds of items, sent out differently:
   below), and so does each order (see "Orders").
 - **Print-on-demand** (`"from": "pod"`: shirts, hoodies): order it from Printful (or
   Printify) for that customer, and they print it and ship it straight to them (see
-  "Sending out a shirt" below).
+  "Printful drafts" below).
 
 The home page has a Merch box too: `script.js` lists the same items from `items.json` (drafts
 left out), each linking to its card on the merch page, so there is nothing to change there
@@ -144,6 +144,7 @@ One entry per item in `items`, in the order they show:
 | `ships` | shown as "Shipping: …" on the card, e.g. `"Made to order: ships in 5–10 days"` |
 | `preorder` | `true` puts a red "Preorder" tag on its card, on its line in the cart and in the home page's Merch box. Say when it ships in `ships`. Take it out once it's in stock. |
 | `from` | `"us"` or `"pod"`: who sends it out, which decides its shipping (below). `"us"` things go out from the US or from Canada depending on where they're going. |
+| `printful` | for `"pod"` things: Printful's variant ID for each size, e.g. `{ "S": 123, "M": 124 }` (just the number if there are no sizes). See "Printful drafts". |
 | `soldOut` | `true` greys out the button and takes it out of carts |
 | `draft` | `true` keeps it off the live page: it shows only on this computer, or with `?drafts` on the end of the address (https://hitclubrecords.com/merch/?drafts), and can't be bought on the live site. Take it out when the item is ready. |
 
@@ -296,14 +297,46 @@ needs. Nobody else should see the key: you type it in yourself, below.
    with Stripe's test card 4242 4242 4242 4242, any future date, any CVC.
 
 `npm test` in `shop-api/` checks the prices, shipping and checkout without any Stripe key
-(a stand-in plays Stripe).
+(stand-ins play Stripe and Printful).
 
 **Going live:** in `shop-api/`, run `npx wrangler secret put STRIPE_SECRET_KEY` and paste the
 **live** key, then `npx wrangler deploy`. The API is at
 https://hitclub-shop.hitclub-comments.workers.dev (`data-api` on `#shop` in
 `merch/index.html`). Then push the site.
 
-### Sending out a shirt (Printful)
+### Printful drafts
+
+When someone pays for a shirt, Stripe tells the shop API (`/stripe-webhook`), which makes a
+**draft** order in Printful with the shirts, sizes and address. It never confirms one, and
+Printful only charges for confirmed orders. CDs are left out. So for each shirt order: open
+the draft in Printful, check it, and confirm it.
+
+**If a paid shirt order has no draft** after a few minutes, look at the webhook in Stripe:
+the failed delivery says why. Stripe keeps retrying for up to three days, so fixing the cause
+is enough. Or order it by hand (below), and delete the draft if one turns up later.
+Expect to do these by hand: Brazil (Printful needs the buyer's tax number),
+possibly Japan (Printful uses its own prefecture codes), and Ascension, Åland, Saint
+Barthélemy, Caribbean Netherlands and Tristan da Cunha, which aren't on Printful's country
+list. Refunding in Stripe doesn't cancel anything in Printful: delete the draft yourself.
+
+Setting it up (once):
+
+1. In Printful, add each shirt as a **product in the store** (the Manual order / API one), in
+   every size sold. A product template alone isn't enough. If the store has a setting that
+   confirms orders automatically, keep it off.
+2. At developers.printful.com/tokens, make a private token for that one store that can read
+   products and view and manage orders. It has an end date: note it, because drafts stop when
+   it runs out.
+3. Put it after `PRINTFUL_TOKEN=` in `shop-api/.dev.vars`, run `npm run printful-variants` in
+   `shop-api/`, and copy each size's ID into the item's `printful` in `merch/items.json`.
+   Push the site.
+4. In `shop-api/`: `npx wrangler secret put PRINTFUL_TOKEN`, then `npx wrangler deploy`.
+5. In Stripe (live mode), add a webhook for
+   `https://hitclub-shop.hitclub-comments.workers.dev/stripe-webhook` with the events
+   `checkout.session.completed` and `checkout.session.async_payment_succeeded`. Copy its
+   signing secret (`whsec_…`) into `npx wrangler secret put STRIPE_WEBHOOK_SECRET`.
+
+### Sending out a shirt by hand (Printful)
 
 Once, in Printful: add a store of the kind **Manual order platform / API**, then make each
 shirt as a **product template** (pick the blank, upload the art, save the mockups for the

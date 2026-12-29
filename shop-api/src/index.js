@@ -3,12 +3,15 @@
  *
  *   POST /checkout  { country: 'US', items: [{ id, size, qty }] }
  *                   → { url } of Stripe's checkout page, or { error } for the buyer
+ *   POST /stripe-webhook  Stripe's note that an order was paid → a DRAFT order in
+ *                   Printful for the shirts in it (never confirmed here, so never charged)
  *   GET  /          → { ok: true } (to check it's up)
  *
  * Items, prices and the shipping table come from the site's merch/items.json (SITE_URL),
  * so a change there needs no deploy here. See "Merch" in the site's README.md.
  */
 import { priceCart, sessionParams, formEncode, ShopError } from './shop.js';
+import { verifyStripe, draftOrder, sendDraft } from './printful.js';
 
 // The Stripe API version this code was written against.
 const STRIPE_VERSION = '2026-11-18.endive';
@@ -29,6 +32,7 @@ export default {
         if (!cors['Access-Control-Allow-Origin']) throw new ShopError('Not allowed.', 403);
         return json(await checkout(request, env), 200, cors);
       }
+      if (pathname === '/stripe-webhook' && request.method === 'POST') return await stripeWebhook(request, env);
       return json({ error: 'Not found.' }, 404, cors);
     } catch (err) {
       if (err instanceof ShopError) return json({ error: err.message }, err.status, cors);
@@ -76,6 +80,36 @@ async function checkout(request, env) {
     throw new Error(`Stripe refused the checkout: ${why}`);
   }
   return { url: data.url };
+}
+
+/* Stripe calls this when a checkout is paid. Anything but a 2xx answer makes Stripe send it
+ * again later (for up to three days) and shows as failed in Stripe's dashboard, so a draft
+ * that couldn't be made is answered with a 500. */
+async function stripeWebhook(request, env) {
+  if (!env.STRIPE_WEBHOOK_SECRET || !env.PRINTFUL_TOKEN) return json({ error: 'Not set up.' }, 503, {});
+
+  const body = await request.text();
+  if (!(await verifyStripe(body, request.headers.get('Stripe-Signature'), env.STRIPE_WEBHOOK_SECRET))) {
+    return json({ error: 'Bad signature.' }, 400, {});
+  }
+
+  const event = JSON.parse(body);
+  const paidEvents = ['checkout.session.completed', 'checkout.session.async_payment_succeeded'];
+  if (!paidEvents.includes(event.type)) return json({ skipped: 'not a paid checkout' }, 200, {});
+  const session = event.data.object;
+  // Slow payment methods finish checkout unpaid; async_payment_succeeded follows if they pay.
+  if (session.payment_status !== 'paid') return json({ skipped: 'not paid yet' }, 200, {});
+  if (!session.metadata || !session.metadata.print_on_demand) return json({ skipped: 'no shirts' }, 200, {});
+
+  try {
+    const catalog = await loadCatalog((env.SITE_URL || '').replace(/\/+$/, ''));
+    const draft = await sendDraft(draftOrder(session, catalog), { token: env.PRINTFUL_TOKEN, api: env.PRINTFUL_API });
+    return json({ draft }, 200, {});
+  } catch (err) {
+    // Only the payment's ID and the reason: no names or addresses in the logs.
+    console.error(`no Printful draft for ${session.payment_intent}: ${err.message}`);
+    return json({ error: `No Printful draft: ${err.message}` }, 500, {});
+  }
 }
 
 // merch/items.json from the site. Cloudflare keeps a copy for a minute.

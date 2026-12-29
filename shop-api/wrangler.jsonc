@@ -20,5 +20,8 @@
     "STRIPE_TAX": "false"
   }
   // Secrets (set with `npx wrangler secret put NAME` in this folder, never written here):
-  //   STRIPE_SECRET_KEY  a Stripe secret or restricted key (see "Merch" in the site's README.md)
+  //   STRIPE_SECRET_KEY      a Stripe secret or restricted key (see "Merch" in the site's README.md)
+  //   STRIPE_WEBHOOK_SECRET  whsec_…, from the webhook's page in Stripe
+  //   PRINTFUL_TOKEN         a Printful private token for the store
+  // The last two are for Printful drafts; without them /stripe-webhook answers "Not set up".
 }

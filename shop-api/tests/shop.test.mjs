@@ -122,7 +122,8 @@ test('a region with mailFrom "CA" says the CDs mail from Canada', () => {
 
 test('no mail-from note when nothing in the order is mailed by us', () => {
   const s = sessionParams(priceCart(CATALOG, cart([{ id: 'tee', size: 'M', qty: 1 }])), { siteUrl: 'https://hitclubrecords.com' });
-  assert.deepEqual(Object.keys(s.metadata), ['print_on_demand']);
+  assert.deepEqual(Object.keys(s.metadata), ['print_on_demand', 'pod_1']);
+  assert.deepEqual(Object.keys(s.payment_intent_data.metadata), ['print_on_demand']);
   assert.equal(s.payment_intent_data.description, 'Hitclub merch: 1× Logo tee (T-shirt) — M');
 });
 

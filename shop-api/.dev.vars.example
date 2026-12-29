@@ -5,6 +5,12 @@
 # (sk_test_…) or a restricted key (rk_test_…).
 STRIPE_SECRET_KEY=
 
+# For Printful drafts (see "Printful drafts" in the site's README.md). The token is the real
+# store's: a test order makes a real draft there, which costs nothing and can be deleted.
+PRINTFUL_TOKEN=
+# From `stripe listen --forward-to localhost:8790/stripe-webhook`, or a test-mode webhook.
+STRIPE_WEBHOOK_SECRET=
+
 # The local copy of the site (python -m http.server 8095 in the site folder).
 SITE_URL=http://localhost:8095
 ALLOWED_ORIGINS=http://localhost:8095,http://localhost:8096,http://localhost:8097

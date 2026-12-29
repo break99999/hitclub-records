@@ -5,6 +5,8 @@
  * never taken from the browser.
  */
 
+import { podNotes } from './printful.js';
+
 export const MAX_LINES = 20; // different things in one order
 export const MAX_QTY = 10; // of any one thing
 
@@ -161,7 +163,8 @@ export function sessionParams(priced, { siteUrl, currency = 'usd', tax = false }
       description: cut(`Hitclub merch${mailNote}: ${listLines(priced.lines)}`, 1000),
       metadata,
     },
-    metadata,
+    // The webhook reads the pod_ notes; they stay off the payment, where people read the rest.
+    metadata: { ...metadata, ...podNotes(priced.lines) },
   };
   if (tax) params.automatic_tax = { enabled: true };
   return params;
